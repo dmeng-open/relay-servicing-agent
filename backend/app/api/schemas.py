@@ -275,3 +275,30 @@ class EvalReportOut(BaseModel):
     held_out_size: int
     systems: list[EvalSystemReport]
     notes: list[str]
+
+
+class RetrievalSplit(BaseModel):
+    n: int
+    hit_at_1: int
+    hit_at_2: int
+    mrr: float
+    third_party_in_top_2: int
+    misses_at_2: list[str]
+
+
+class RetrievalMethod(BaseModel):
+    dev: RetrievalSplit
+    held_out: RetrievalSplit
+    latency_ms_p50: float | None = None
+
+
+class RetrievalReportOut(BaseModel):
+    """The report `python -m evals.retrieval` writes, served as is."""
+
+    created_at: datetime
+    commit: str
+    embedding_model: str
+    corpus_size: int
+    top_k: int
+    methods: dict[str, RetrievalMethod]
+    notes: list[str]

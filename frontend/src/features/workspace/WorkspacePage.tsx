@@ -1,26 +1,59 @@
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useState } from 'react'
+import { ArrowDown, LayoutRight } from '@untitledui/icons'
+import { LoadingIndicator } from '@/components/application/loading-indicator/loading-indicator'
+import { SlideoutMenu } from '@/components/application/slideout-menus/slideout-menu'
+import { Button } from '@/components/base/buttons/button'
+import { ButtonUtility } from '@/components/base/buttons/button-utility'
+import { NativeSelect } from '@/components/base/select/select-native'
+import { Alert } from '@/components/relay/alert'
+import { PageHeader } from '@/components/relay/page-header'
 import type { Scenario } from '../../api/types'
 import { useApp, useSession } from '../../app/context'
-import { Alert, Button, EmptyState, Spinner } from '../../components/ui'
-import { TraceInspector } from '../trace/TraceInspector'
-import { TurnView } from './TurnView'
+import { TraceTimeline } from '../trace/TraceTimeline'
+import { AccountPanel } from './AccountPanel'
+import { Composer, MAX_MESSAGE } from './Composer'
+import { Turn } from './Turn'
 import { useConversation } from './useConversation'
+import { useStickToBottom } from './useStickToBottom'
+import { Welcome } from './Welcome'
 
-const MAX_MESSAGE = 2000
+const WIDE = '(min-width: 1280px)'
+
+function useMediaQuery(query: string) {
+  const [matches, setMatches] = useState(() => window.matchMedia(query).matches)
+  useEffect(() => {
+    const mq = window.matchMedia(query)
+    const onChange = () => setMatches(mq.matches)
+    mq.addEventListener('change', onChange)
+    return () => mq.removeEventListener('change', onChange)
+  }, [query])
+  return matches
+}
+
+const initialsOf = (name: string | undefined) =>
+  (name ?? '')
+    .split(/\s+/)
+    .map((p) => p[0])
+    .join('')
+    .slice(0, 2)
+    .toUpperCase()
 
 export function WorkspacePage() {
   const { api } = useApp()
   const [scenarios, setScenarios] = useState<Scenario[] | null>(null)
   const [scenarioError, setScenarioError] = useState<string | null>(null)
-  const [scenarioId, setScenarioId] = useState<string>('')
+  const [scenarioId, setScenarioId] = useState('')
   const scenario = scenarios?.find((s) => s.id === scenarioId) ?? null
   const { session, error: sessionError } = useSession(scenario?.principal_id ?? null)
   const convo = useConversation(api, session)
   const [draft, setDraft] = useState('')
-  const [inspectorOpen, setInspectorOpen] = useState(true)
-  const [drawerOpen, setDrawerOpen] = useState(false)
-  const [selectedTurn, setSelectedTurn] = useState<string | null>(null)
-  const listEnd = useRef<HTMLDivElement>(null)
+  const wide = useMediaQuery(WIDE)
+  // The panel follows the breakpoint (open when wide) until the reader toggles it at that breakpoint.
+  const [panelChoice, setPanelChoice] = useState<{ wide: boolean; open: boolean } | null>(null)
+  const panelOpen = panelChoice?.wide === wide ? panelChoice.open : wide
+  const setPanelOpen = (open: boolean) => setPanelChoice({ wide, open })
+  const [inspecting, setInspecting] = useState<string | null>(null)
+  const scroller = useStickToBottom<HTMLDivElement>()
 
   useEffect(() => {
     api.scenarios().then(
@@ -36,182 +69,155 @@ export function WorkspacePage() {
     )
   }, [api])
 
-  useEffect(() => {
-    listEnd.current?.scrollIntoView({ block: 'end' })
-  }, [convo.turns])
-
-  const inspected = convo.turns.find((t) => t.id === selectedTurn) ?? convo.turns.at(-1) ?? null
   const busy = convo.active !== null
-  const tooLong = draft.length > MAX_MESSAGE
+  const canSend = Boolean(session) && !busy
 
   const chooseScenario = (id: string) => {
     setScenarioId(id)
     setDraft(scenarios?.find((s) => s.id === id)?.suggested_message ?? '')
-    setSelectedTurn(null)
+    setInspecting(null)
   }
 
   const submit = (message: string) => {
     const text = message.trim()
-    if (!text || busy || tooLong || !session) return
+    if (!text || !canSend || text.length > MAX_MESSAGE) return
     setDraft('')
-    setSelectedTurn(null)
+    scroller.scrollToBottom()
     void convo.send(text)
   }
 
-  const inspector = <TraceInspector view={inspected?.view ?? null} />
+  const inspected = convo.turns.find((t) => t.id === inspecting) ?? null
+  const firstName = session?.principal.display_name.split(' ')[0] ?? null
+  const activeRun = convo.active?.view ?? null
 
   return (
-    <div className="flex min-h-0 flex-1">
-      <section className="flex min-w-0 flex-1 flex-col" aria-label="Conversation">
-        <h1 className="sr-only">Workspace</h1>
-        <div className="space-y-2 border-b border-slate-200 bg-white px-4 py-3">
-          <div className="flex flex-wrap items-end gap-3">
-            <label className="flex min-w-0 flex-1 flex-col text-xs font-medium text-slate-600">
-              Demo scenario
-              <select
-                className="mt-1 rounded-md border border-slate-300 bg-white px-2 py-2 text-sm text-slate-900"
-                value={scenarioId}
-                onChange={(e) => chooseScenario(e.target.value)}
-                disabled={!scenarios || busy}
-              >
-                {scenarios?.map((s) => (
-                  <option key={s.id} value={s.id}>
-                    {s.title} ({s.principal_id})
-                  </option>
-                ))}
-              </select>
-            </label>
-            <Button variant="secondary" className="lg:hidden" onClick={() => setDrawerOpen(true)} aria-controls="trace-drawer" aria-expanded={drawerOpen}>
-              Trace
-            </Button>
-            <div className="hidden lg:block">
-              <Button
-                variant="secondary"
-                onClick={() => setInspectorOpen((open) => !open)}
-                aria-controls="trace-panel"
-                aria-expanded={inspectorOpen}
-              >
-                {inspectorOpen ? 'Hide trace' : 'Show trace'}
-              </Button>
-            </div>
-          </div>
-          {scenario && <p className="text-xs text-slate-600">{scenario.description}</p>}
-          {scenarioError && <Alert tone="rose" title="Could not load scenarios">{scenarioError}</Alert>}
-          {session && (
-            <div className="flex flex-wrap items-center gap-x-2 rounded-md bg-slate-50 px-3 py-2 text-sm" data-testid="identity-banner">
-              <span className="font-medium">Signed in as {session.principal.display_name}</span>
-              <span className="text-slate-600">
-                customer {session.principal.customer_id} · demo identity · token expires{' '}
-                {new Date(session.expires_at).toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit' })}
-              </span>
-            </div>
-          )}
-          {sessionError && <Alert tone="rose" title="Sign-in failed">{sessionError}</Alert>}
-        </div>
-
-        <div className="min-h-0 flex-1 overflow-y-auto px-4 py-4">
-          {!scenarios && !scenarioError && <Spinner label="Loading scenarios…" />}
-          {scenarios && convo.turns.length === 0 && (
-            <EmptyState title="Ask about a payment, refund or charge">
-              The agent reads this customer&apos;s fictional loan records with typed tools and cites each source.
-            </EmptyState>
-          )}
-          <ol className="mx-auto max-w-3xl space-y-6">
-            {convo.turns.map((turn) => (
-              <TurnView
-                key={turn.id}
-                turn={turn}
-                approvals={convo.approvals}
-                canApprove={session?.principal.scope.includes('approve') ?? false}
-                onApprove={(id, hash) => void convo.approve(id, hash)}
-                onRetry={submit}
-                onPick={submit}
-                onInspect={(id) => {
-                  setSelectedTurn(id)
-                  setInspectorOpen(true)
-                  setDrawerOpen(true)
-                }}
-                selected={inspected?.id === turn.id && (inspectorOpen || drawerOpen)}
-              />
-            ))}
-          </ol>
-          <div ref={listEnd} />
-        </div>
-
-        <form
-          className="border-t border-slate-200 bg-white px-4 py-3"
-          onSubmit={(e) => {
-            e.preventDefault()
-            submit(draft)
-          }}
-        >
-          <div className="mx-auto max-w-3xl">
-            <label htmlFor="composer" className="sr-only">
-              Message
-            </label>
-            <textarea
-              id="composer"
-              rows={2}
-              value={draft}
-              onChange={(e) => setDraft(e.target.value)}
-              onKeyDown={(e) => {
-                if (e.key === 'Enter' && !e.shiftKey) {
-                  e.preventDefault()
-                  submit(draft)
-                }
-              }}
-              placeholder="Ask about your loan, refund or a charge"
-              className="w-full resize-none rounded-md border border-slate-300 px-3 py-2 text-sm"
-              aria-describedby="composer-help"
+    <div className="flex min-h-0 flex-1 flex-col">
+      <PageHeader
+        title="Workspace"
+        description={
+          session ? (
+            <span data-testid="identity-banner">
+              Signed in as {session.principal.display_name} · demo identity
+            </span>
+          ) : (
+            'Signing in…'
+          )
+        }
+        actions={
+          <>
+            <NativeSelect
+              aria-label="Demo scenario"
+              size="sm"
+              className="w-full sm:w-64"
+              selectClassName="pr-9"
+              value={scenarioId}
+              onChange={(e) => chooseScenario(e.target.value)}
+              disabled={!scenarios || busy}
+              options={(scenarios ?? []).map((s) => ({ value: s.id, label: `${s.title} (${s.principal_id})` }))}
             />
-            <div className="mt-2 flex flex-wrap items-center justify-between gap-2">
-              <p id="composer-help" className={`text-xs ${tooLong ? 'text-rose-700' : 'text-slate-500'}`}>
-                {tooLong ? `Message is too long (${draft.length}/${MAX_MESSAGE}).` : 'Enter to send, Shift+Enter for a new line.'}
-                {convo.connection === 'reconnecting' && ' Reconnecting to the run…'}
-              </p>
-              <div className="flex gap-2">
-                {convo.active?.view && (
-                  <Button variant="danger" onClick={() => convo.active?.view && void convo.cancel(convo.active.view.run_id)}>
-                    Cancel run
-                  </Button>
-                )}
-                <Button type="submit" disabled={busy || !draft.trim() || tooLong || !session}>
-                  {busy ? 'Working…' : 'Send'}
-                </Button>
-              </div>
+            <ButtonUtility
+              color="secondary"
+              size="sm"
+              icon={LayoutRight}
+              tooltip={panelOpen ? 'Hide account panel' : 'Show account panel'}
+              aria-expanded={panelOpen}
+              aria-controls="account-panel"
+              onClick={() => setPanelOpen(!panelOpen)}
+            />
+          </>
+        }
+      />
+
+      <div className="flex min-h-0 flex-1">
+        <section aria-label="Conversation" className="relative flex min-w-0 flex-1 flex-col">
+          <div ref={scroller.ref} className="min-h-0 flex-1 overflow-y-auto px-4 md:px-8">
+            <div className="mx-auto flex w-full max-w-[760px] flex-col gap-4 py-6">
+              {scenarioError && <Alert tone="error" title="Could not load demo scenarios">{scenarioError}</Alert>}
+              {sessionError && <Alert tone="error" title="Sign-in failed">{sessionError}</Alert>}
+              {!scenarios && !scenarioError && (
+                <div className="py-16">
+                  <LoadingIndicator type="line-simple" size="md" label="Loading" />
+                </div>
+              )}
+              {scenarios && convo.turns.length === 0 && (
+                <Welcome firstName={firstName} scenarioNote={scenario?.description ?? null} onAsk={submit} disabled={!canSend} />
+              )}
+              {convo.turns.length > 0 && (
+                <ol className="flex flex-col gap-10" aria-label="Messages">
+                  {convo.turns.map((turn) => (
+                    <Turn
+                      key={turn.id}
+                      turn={turn}
+                      customerInitials={initialsOf(session?.principal.display_name)}
+                      approval={turn.view?.proposal ? convo.approvals[turn.view.proposal.id] : undefined}
+                      canApprove={session?.principal.scope.includes('approve') ?? false}
+                      onApprove={convo.approve}
+                      onRetry={submit}
+                      onPick={submit}
+                      onInspect={setInspecting}
+                    />
+                  ))}
+                </ol>
+              )}
             </div>
           </div>
-        </form>
-      </section>
 
-      {inspectorOpen && (
-        <aside id="trace-panel" aria-label="Trace inspector" className="hidden w-[360px] shrink-0 overflow-y-auto border-l border-slate-200 bg-slate-50 p-4 lg:block">
-          <h2 className="mb-3 text-sm font-semibold text-slate-900">Trace inspector</h2>
-          {inspector}
-        </aside>
-      )}
-
-      {drawerOpen && (
-        <div
-          className="fixed inset-0 z-40 lg:hidden"
-          role="dialog"
-          aria-modal="true"
-          aria-label="Trace inspector"
-          id="trace-drawer"
-          onKeyDown={(e) => e.key === 'Escape' && setDrawerOpen(false)}
-        >
-          <button type="button" aria-label="Close trace" className="absolute inset-0 bg-slate-900/40" onClick={() => setDrawerOpen(false)} />
-          <div className="absolute inset-y-0 right-0 w-[92%] max-w-[360px] overflow-y-auto bg-slate-50 p-4 shadow-xl">
-            <div className="mb-3 flex items-center justify-between">
-              <h2 className="text-sm font-semibold">Trace inspector</h2>
-              <Button variant="ghost" onClick={() => setDrawerOpen(false)} autoFocus>
-                Close
+          {!scroller.atBottom && convo.turns.length > 0 && (
+            <div className="pointer-events-none absolute inset-x-0 bottom-28 flex justify-center">
+              <Button color="secondary" size="sm" iconLeading={ArrowDown} className="pointer-events-auto shadow-lg" onClick={scroller.scrollToBottom}>
+                Jump to latest
               </Button>
             </div>
-            {inspector}
+          )}
+
+          <div className="bg-gradient-to-t from-bg-primary from-70% to-transparent px-4 pt-3 pb-4 md:px-8">
+            <div className="mx-auto w-full max-w-[760px]">
+              <Composer
+                draft={draft}
+                onDraft={setDraft}
+                onSubmit={() => submit(draft)}
+                onStop={activeRun ? () => void convo.cancel(activeRun.run_id) : null}
+                busy={busy}
+                disabled={!session}
+                reconnecting={convo.connection === 'reconnecting'}
+              />
+            </div>
           </div>
-        </div>
+        </section>
+
+        {wide && panelOpen && (
+          <aside id="account-panel" aria-label="Account" className="w-[340px] shrink-0 overflow-y-auto border-l border-secondary bg-primary">
+            <AccountPanel turns={convo.turns} />
+          </aside>
+        )}
+      </div>
+
+      {!wide && (
+        <SlideoutMenu isOpen={panelOpen} onOpenChange={setPanelOpen} isDismissable dialogClassName="gap-0" dialogLabel="Account panel">
+          {({ close }) => (
+            <>
+              <SlideoutMenu.Header onClose={close} className="pt-4" />
+              <div id="account-panel" className="w-full">
+                <AccountPanel turns={convo.turns} />
+              </div>
+            </>
+          )}
+        </SlideoutMenu>
       )}
+
+      <SlideoutMenu isOpen={inspected !== null} onOpenChange={(open) => !open && setInspecting(null)} isDismissable className="max-w-xl" dialogClassName="gap-0" dialogLabel="Trace inspector">
+        {({ close }) => (
+          <>
+            <SlideoutMenu.Header onClose={close} className="pb-4">
+              <h2 className="text-lg font-semibold text-primary">Trace inspector</h2>
+              <p className="mt-0.5 text-sm text-tertiary">What the agent did for “{inspected?.message}”</p>
+            </SlideoutMenu.Header>
+            <SlideoutMenu.Content role="region" aria-label="Trace" className="pb-6">
+              <TraceTimeline view={inspected?.view ?? null} />
+            </SlideoutMenu.Content>
+          </>
+        )}
+      </SlideoutMenu>
     </div>
   )
 }

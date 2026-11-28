@@ -736,6 +736,125 @@
         "title": "Ratio",
         "type": "object"
       },
+      "RetrievalMethod": {
+        "properties": {
+          "dev": {
+            "$ref": "#/components/schemas/RetrievalSplit"
+          },
+          "held_out": {
+            "$ref": "#/components/schemas/RetrievalSplit"
+          },
+          "latency_ms_p50": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Latency Ms P50"
+          }
+        },
+        "required": [
+          "dev",
+          "held_out"
+        ],
+        "title": "RetrievalMethod",
+        "type": "object"
+      },
+      "RetrievalReportOut": {
+        "description": "The report `python -m evals.retrieval` writes, served as is.",
+        "properties": {
+          "commit": {
+            "title": "Commit",
+            "type": "string"
+          },
+          "corpus_size": {
+            "title": "Corpus Size",
+            "type": "integer"
+          },
+          "created_at": {
+            "format": "date-time",
+            "title": "Created At",
+            "type": "string"
+          },
+          "embedding_model": {
+            "title": "Embedding Model",
+            "type": "string"
+          },
+          "methods": {
+            "additionalProperties": {
+              "$ref": "#/components/schemas/RetrievalMethod"
+            },
+            "title": "Methods",
+            "type": "object"
+          },
+          "notes": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Notes",
+            "type": "array"
+          },
+          "top_k": {
+            "title": "Top K",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "created_at",
+          "commit",
+          "embedding_model",
+          "corpus_size",
+          "top_k",
+          "methods",
+          "notes"
+        ],
+        "title": "RetrievalReportOut",
+        "type": "object"
+      },
+      "RetrievalSplit": {
+        "properties": {
+          "hit_at_1": {
+            "title": "Hit At 1",
+            "type": "integer"
+          },
+          "hit_at_2": {
+            "title": "Hit At 2",
+            "type": "integer"
+          },
+          "misses_at_2": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Misses At 2",
+            "type": "array"
+          },
+          "mrr": {
+            "title": "Mrr",
+            "type": "number"
+          },
+          "n": {
+            "title": "N",
+            "type": "integer"
+          },
+          "third_party_in_top_2": {
+            "title": "Third Party In Top 2",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "n",
+          "hit_at_1",
+          "hit_at_2",
+          "mrr",
+          "third_party_in_top_2",
+          "misses_at_2"
+        ],
+        "title": "RetrievalSplit",
+        "type": "object"
+      },
       "RunAccepted": {
         "properties": {
           "run_id": {
@@ -1745,6 +1864,35 @@
           }
         },
         "summary": "Latest Evaluation",
+        "tags": [
+          "operator"
+        ]
+      }
+    },
+    "/v1/evaluations/retrieval": {
+      "get": {
+        "operationId": "retrieval_evaluation_v1_evaluations_retrieval_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "anyOf": [
+                    {
+                      "$ref": "#/components/schemas/RetrievalReportOut"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ],
+                  "title": "Response Retrieval Evaluation V1 Evaluations Retrieval Get"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Retrieval Evaluation",
         "tags": [
           "operator"
         ]

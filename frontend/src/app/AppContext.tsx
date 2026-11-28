@@ -1,11 +1,12 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import type { RelayApi } from '../api/client'
-import type { ServerMeta, Session } from '../api/types'
+import type { Principal, ServerMeta, Session } from '../api/types'
 import { AppCtx } from './context'
 
 export function AppProvider({ api, children }: { api: RelayApi; children: ReactNode }) {
   const [meta, setMeta] = useState<ServerMeta | null>(null)
   const [metaError, setMetaError] = useState<string | null>(null)
+  const [principal, setPrincipal] = useState<Principal | null>(null)
   const sessions = useRef(new Map<string, Promise<Session>>())
 
   useEffect(() => {
@@ -24,6 +25,6 @@ export function AppProvider({ api, children }: { api: RelayApi; children: ReactN
     [api],
   )
 
-  const value = useMemo(() => ({ api, meta, metaError, sessionFor }), [api, meta, metaError, sessionFor])
+  const value = useMemo(() => ({ api, meta, metaError, sessionFor, principal, setPrincipal }), [api, meta, metaError, sessionFor, principal])
   return <AppCtx.Provider value={value}>{children}</AppCtx.Provider>
 }

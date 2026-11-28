@@ -1,12 +1,15 @@
 import { createContext, useContext, useEffect, useState } from 'react'
 import type { RelayApi } from '../api/client'
-import type { ServerMeta, Session } from '../api/types'
+import type { Principal, ServerMeta, Session } from '../api/types'
 
 export interface AppContextValue {
   api: RelayApi
   meta: ServerMeta | null
   metaError: string | null
   sessionFor: (principalId: string) => Promise<Session>
+  /** The demo person the current page acts as, shown in the sidebar account card. */
+  principal: Principal | null
+  setPrincipal: (principal: Principal | null) => void
 }
 
 export const AppCtx = createContext<AppContextValue | null>(null)
@@ -20,7 +23,7 @@ export function useApp(): AppContextValue {
 type SessionState = { principalId: string; session: Session | null; error: string | null }
 
 export function useSession(principalId: string | null) {
-  const { sessionFor } = useApp()
+  const { sessionFor, setPrincipal } = useApp()
   const [state, setState] = useState<SessionState | null>(null)
   useEffect(() => {
     if (!principalId) return
@@ -34,5 +37,9 @@ export function useSession(principalId: string | null) {
     }
   }, [principalId, sessionFor])
   const current = state?.principalId === principalId ? state : null
-  return { session: current?.session ?? null, error: current?.error ?? null }
+  const session = current?.session ?? null
+  useEffect(() => {
+    if (session) setPrincipal(session.principal)
+  }, [session, setPrincipal])
+  return { session, error: current?.error ?? null }
 }

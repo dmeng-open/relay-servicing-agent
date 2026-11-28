@@ -3,6 +3,7 @@ import type {
   CaseResult,
   DelegatedGrant,
   EvalReport,
+  RetrievalReport,
   Message,
   Run,
   RunEvent,
@@ -114,6 +115,10 @@ export class HttpRelayApi implements RelayApi {
 
   latestEvaluation(token: string) {
     return this.request<EvalReport | null>('GET', '/v1/evaluations/latest', token)
+  }
+
+  retrievalEvaluation(token: string) {
+    return this.request<RetrievalReport | null>('GET', '/v1/evaluations/retrieval', token)
   }
 
   mintDelegatedGrant(token: string) {

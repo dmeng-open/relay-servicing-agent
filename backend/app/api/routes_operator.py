@@ -1,10 +1,12 @@
+from pathlib import Path
+
 from fastapi import APIRouter
 from pydantic import TypeAdapter
 from sqlalchemy import func, select
 
 from app.api.errors import not_found
 from app.api.routes_runs import event_out, run_out
-from app.api.schemas import EvalReportOut, RunEventOut, RunSummaryOut
+from app.api.schemas import EvalReportOut, RetrievalReportOut, RunEventOut, RunSummaryOut
 from app.db.base import session_scope
 from app.db.models import EvalRun, Run, TraceEvent
 from app.security.deps import OperatorPrincipal
@@ -12,6 +14,9 @@ from app.security.deps import OperatorPrincipal
 router = APIRouter(prefix="/v1", tags=["operator"])
 
 _events = TypeAdapter(list[RunEventOut])
+
+# Written by `python -m evals.retrieval`. Read-only here: serving it does not touch policy search.
+RETRIEVAL_REPORT = Path(__file__).resolve().parents[2] / "evals" / "reports" / "retrieval.json"
 
 
 @router.get("/runs", response_model=list[RunSummaryOut])
@@ -53,3 +58,10 @@ def latest_evaluation(principal: OperatorPrincipal) -> EvalReportOut | None:
     with session_scope() as s:
         row = s.scalar(select(EvalRun).order_by(EvalRun.created_at.desc()).limit(1))
     return EvalReportOut.model_validate(row.metrics_json) if row else None
+
+
+@router.get("/evaluations/retrieval", response_model=RetrievalReportOut | None)
+def retrieval_evaluation(principal: OperatorPrincipal) -> RetrievalReportOut | None:
+    if not RETRIEVAL_REPORT.is_file():
+        return None
+    return RetrievalReportOut.model_validate_json(RETRIEVAL_REPORT.read_text())

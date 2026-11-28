@@ -3,6 +3,7 @@ import type {
   CaseResult,
   DelegatedGrant,
   EvalReport,
+  RetrievalReport,
   Message,
   Run,
   RunEvent,
@@ -33,6 +34,7 @@ export interface RelayApi {
   listRuns(token: string): Promise<RunSummary[]>
   runEvents(token: string, runId: string): Promise<RunEvent[]>
   latestEvaluation(token: string): Promise<EvalReport | null>
+  retrievalEvaluation(token: string): Promise<RetrievalReport | null>
   mintDelegatedGrant(token: string): Promise<DelegatedGrant>
   startDelegatedInvestigation(delegateToken: string, message: string): Promise<{ run_id: string; conversation_id: string }>
 }

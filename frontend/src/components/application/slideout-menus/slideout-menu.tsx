@@ -64,14 +64,16 @@ interface SlideoutMenuProps extends Omit<AriaModalOverlayProps, "children">, Ref
     children: ReactNode | ((children: AriaModalRenderProps & { close: () => void }) => ReactNode);
     /** The class name applied to the inner dialog, while `className` styles the sliding panel. */
     dialogClassName?: string;
+    /** Accessible name of the dialog. */
+    dialogLabel?: string;
 }
 
-const Menu = ({ children, dialogClassName, ...props }: SlideoutMenuProps) => {
+const Menu = ({ children, dialogClassName, dialogLabel, ...props }: SlideoutMenuProps) => {
     return (
         <ModalOverlay {...props}>
             <Modal className={(state) => cx(typeof props.className === "function" ? props.className(state) : props.className)}>
                 {(state) => (
-                    <Dialog className={dialogClassName}>
+                    <Dialog className={dialogClassName} aria-label={dialogLabel}>
                         {({ close }) => {
                             return typeof children === "function" ? children({ ...state, close }) : children;
                         }}
