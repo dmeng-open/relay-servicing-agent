@@ -174,6 +174,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/evaluations/retrieval": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Retrieval Evaluation */
+        get: operations["retrieval_evaluation_v1_evaluations_retrieval_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/v1/meta": {
         parameters: {
             query?: never;
@@ -593,6 +610,53 @@ export interface components {
             denominator: number;
             /** Numerator */
             numerator: number;
+        };
+        /** RetrievalMethod */
+        RetrievalMethod: {
+            dev: components["schemas"]["RetrievalSplit"];
+            held_out: components["schemas"]["RetrievalSplit"];
+            /** Latency Ms P50 */
+            latency_ms_p50?: number | null;
+        };
+        /**
+         * RetrievalReportOut
+         * @description The report `python -m evals.retrieval` writes, served as is.
+         */
+        RetrievalReportOut: {
+            /** Commit */
+            commit: string;
+            /** Corpus Size */
+            corpus_size: number;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /** Embedding Model */
+            embedding_model: string;
+            /** Methods */
+            methods: {
+                [key: string]: components["schemas"]["RetrievalMethod"];
+            };
+            /** Notes */
+            notes: string[];
+            /** Top K */
+            top_k: number;
+        };
+        /** RetrievalSplit */
+        RetrievalSplit: {
+            /** Hit At 1 */
+            hit_at_1: number;
+            /** Hit At 2 */
+            hit_at_2: number;
+            /** Misses At 2 */
+            misses_at_2: string[];
+            /** Mrr */
+            mrr: number;
+            /** N */
+            n: number;
+            /** Third Party In Top 2 */
+            third_party_in_top_2: number;
         };
         /** RunAccepted */
         RunAccepted: {
@@ -1125,6 +1189,26 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["EvalReportOut"] | null;
+                };
+            };
+        };
+    };
+    retrieval_evaluation_v1_evaluations_retrieval_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RetrievalReportOut"] | null;
                 };
             };
         };

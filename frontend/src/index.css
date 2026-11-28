@@ -1,11 +1,24 @@
-@import "tailwindcss";
+@import "@fontsource-variable/inter";
+@import "./styles/globals.css";
 
 :root {
-  font-family: Inter, ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-inter: "Inter Variable";
   color-scheme: light;
 }
 
-:focus-visible {
-  outline: 2px solid var(--color-teal-600);
+/* Elements that are not Untitled UI components still get the design system's focus ring. */
+:where(a, button, input, textarea, select, summary, [tabindex]):focus-visible {
+  outline: 2px solid var(--color-focus-ring);
   outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
 }

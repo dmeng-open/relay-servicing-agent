@@ -240,6 +240,7 @@ flowchart LR
 | `GET /v1/runs` | Operator | Lists recent runs |
 | `GET /v1/runs/{run_id}/trace` | Operator | Full event trace of a run |
 | `GET /v1/evaluations/latest` | Operator | Latest eval report |
+| `GET /v1/evaluations/retrieval` | Operator | Latest retrieval eval report, read from `evals/reports/retrieval.json` (null if absent) |
 | `POST /v1/delegated/grants` | Customer | Issues a 15-minute read-only token for a personal agent |
 | `POST /v1/delegated/investigations` | Personal agent | Asks a question with the read-only token |
 

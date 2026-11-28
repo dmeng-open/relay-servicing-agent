@@ -5,21 +5,22 @@
 1. Run `docker compose up --build -d` and wait until `curl http://localhost:8080/readyz` says `ready`.
 2. For a repeatable demo, use fixture mode (`MODEL_PROVIDER=fixture` in `.env`). The script below assumes it. In live mode, answers vary and may not offer a case.
 3. Run `cd backend && uv run python -m evals.run --mode fixture` once, so the Evaluations page has a fresh report.
-4. Open http://localhost:8080 at full width. If the network fails, use the screenshots in `docs/screenshots/final/` and the report in `backend/evals/reports/latest-fixture.json`.
+4. Open http://localhost:8080 at full width (1440 px or wider shows the account panel beside the conversation). If the network fails, use the screenshots in `docs/screenshots/after/` and the report in `backend/evals/reports/latest-fixture.json`.
 
 ## 90-second walkthrough
 
 | Time | Do | Say |
 |---|---|---|
-| 0:00 | Point at the orange badge. | "This is fictional data in fixture mode. Fixed rules stand in for the model. Everything else is real: the database, the tools, the checks, the approvals and the traces." |
-| 0:10 | Workspace, scenario "Payment due after return", click Send. | "Answering a question is easy. Resolving it means checking the actual records. This customer returned a bike and still sees a payment due." |
-| 0:25 | Point at the answer, citations [1] to [4], and the trace panel. | "The agent searched policy, then read the loan, refund and schedule with read-only tools. Code checked every amount against a cited record before showing it. The trace shows the real calls and their timings. No hidden reasoning is logged." |
-| 0:45 | Scroll to the approval card and click Approve. | "The model can only suggest. This card shows the exact action, its hash and when it expires. Nothing happens until the customer clicks." |
+| 0:00 | Point at the "Fixture mode" badge in the header, then the welcome screen. | "This is fictional data in fixture mode. Fixed rules stand in for the model. Everything else is real: the database, the tools, the checks, the approvals and the traces. Each suggested question maps to something the agent actually handles." |
+| 0:10 | Scenario "Payment due after return" is selected. Click Send. | "Watch the steps. Each one appears when the server records that tool call. Nothing here is a canned animation." |
+| 0:25 | Point at the answer, the chips 1 to 4, then click chip 1. | "Every fact has a source. Chip 1 is the refund record, and clicking it takes me there. Account records are financial cards. The policy is a quoted passage marked Relay policy. Code checked every amount against these records before showing the answer." |
+| 0:40 | Point at the account panel on the right. | "The panel shows only what Relay read in this conversation. It doesn't fetch anything extra." |
+| 0:45 | Click "Review and approve", read the dialog, then confirm. | "The model can only suggest. The dialog states the action, the reason and the effect. Nothing happens until I confirm." |
 | 0:55 | Click "Approve again". | "A repeat approval returns the same case. The proposal row is locked and the case table has a unique rule. I tested it with ten approvals at once." |
-| 1:05 | Switch to "Refund system timeout" and send. | "When a tool times out, it retries once, then hands off with what it knows. It doesn't guess." |
-| 1:15 | Open Evaluations. | "On 30 cases, the agent scores 28 and a policy-only baseline scores 0. Zero unauthorized writes, zero duplicate cases. The two misses are held-out phrasings, and I report them." |
+| 1:05 | Click "View trace" and scroll to the Retrieval Inspector. | "For operators: the real tool calls with timings, and the hybrid policy search. Full-text and meaning search each rank every policy, the ranks are fused, and Relay policy sits above third-party text. These ranks are the recorded ones." |
+| 1:20 | Open Evaluations. | "On 30 cases, the agent scores 28 and a policy-only baseline scores 0. Tool correctness is below target, and the page says so. The retrieval eval below compares each search method on the same queries." |
 
-If there's time, show the Personal Agent page. A read-only token can investigate, but its approval attempt gets 403. You can also point at a policy card to show its source, keyword rank and meaning rank.
+If there's time, show the Personal Agent page. A read-only token can investigate. Its approval attempt is blocked with 403, and the flow diagram shows that boundary.
 
 ## Architecture in plain English
 

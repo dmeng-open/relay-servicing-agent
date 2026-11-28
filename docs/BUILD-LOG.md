@@ -225,3 +225,61 @@ One section per phase. Each section lists what works, the files changed, the cor
 **Failure.** The first docs commit (`b907931`) went in while `test_docs.py` failed lint (two lines over 120 characters), because a shell chain stopped before the log update but the commit line still ran. The follow-up commit fixes the lint and adds this entry.
 
 **Next step.** Unchanged: run the live eval when paid calls are approved.
+
+## Phase 10. UI transformation: audit and design (T0)
+
+This phase starts the move of the frontend to the Untitled UI React design system. The backend, agent and retrieval stay as they are.
+
+**What was done.** Read the code, ran everything, and captured the "before" state. [UI-UX-AUDIT.md](UI-UX-AUDIT.md) lists the current architecture, the hybrid search as implemented, 17 UX problems, the component inventory and the protected capabilities. [DESIGN.md](DESIGN.md) compares three layouts and picks a focused conversation with on-demand context. [UI-MIGRATION-PLAN.md](UI-MIGRATION-PLAN.md) maps every component and sets 15 tasks with acceptance checks.
+
+**Environment.** PostgreSQL 16 from the cloud environment on port 5433 (its `relay` role uses the repo's local password). The session has live-model variables set (`MODEL_PROVIDER=openai`, `ALLOW_LIVE_DEMO`, `AUTH_SECRET`, a key). Test, eval and dev-server commands ran with those removed, so fixture mode was used and no paid calls were made.
+
+**Commands and results (baseline).**
+- `uv run pytest -q`: 79 passed. With the session's live variables left set, 2 config tests fail because they assert defaults.
+- `ruff check`, `ruff format --check`, `mypy app evals`: clean.
+- `npm run typecheck`, `lint`, `build`: clean.
+- UI mock Playwright suite: 6 passed. Real-stack suite against the dev server and a fixture backend: 6 passed, after the fixture eval had stored a report.
+- `evals.run --mode fixture`: agent 28/30, held out 8/10, tools 29/31, grounded 92/92, baseline 0/30. Same counts and failures as the committed report. Latency p50 / p95 64 / 4086 ms (committed: 150 / 4220).
+- `evals.retrieval`: every count and MRR identical to the committed report. The regenerated file was reverted because only timestamps and latency differed.
+
+**Changes.** `frontend/playwright.config.ts` takes an optional `PW_CHROMIUM` path, because this machine's preinstalled Chromium is a different build from the one the pinned Playwright downloads. `frontend/e2e/ui-mock.spec.ts` takes `SHOTS_DIR` like the real-stack suite. Screenshots in `docs/screenshots/before/`. `backend/evals/reports/latest-fixture.json` is the fresh fixture report.
+
+**Decisions.**
+- Install with the official Untitled UI CLI, after checking on a scratch copy that `init` on an existing Vite project changes only one import line and adds CSS files.
+- Brand colour indigo, because teal is too close to the green "success" scale.
+- One small read-only backend route to show the existing retrieval eval report. No retrieval code changes.
+- Dark mode deferred (P2).
+
+**Next step.** T1: install the foundation.
+
+## Phase 11. UI transformation: build, review, regression and deployment (T1 to T15)
+
+**What works.** Every page runs on Untitled UI React: the shell, the Customer Workspace, Agent Runs, Evaluations and Personal Agent. Details, the component list and before and after screenshots are in [UI-TRANSFORMATION-REPORT.md](UI-TRANSFORMATION-REPORT.md).
+
+**Files.**
+- Frontend: `src/app/Shell.tsx`, `src/app/context.ts`, `src/app/operator.ts`, `src/components/relay/*`, `src/features/financial/*` (new), `src/features/workspace/{WorkspacePage,Turn,Welcome,Composer,AccountPanel,useStickToBottom}.tsx`, `src/features/trace/{TraceTimeline,RetrievalInspector}.tsx`, `src/features/{runs,evals,delegate}/*`, `src/api/{client,http,mock,types}.ts`, `src/index.css`, `index.html`, `public/favicon.svg`, `scripts/unreachable.mjs`, all three e2e specs.
+- Deleted: `components/ui.tsx`, `features/trace/TraceInspector.tsx`, `features/workspace/{TurnView,EvidenceCard,ApprovalCard}.tsx`.
+- Untitled UI copies under `src/components/{base,application,foundations}` and `src/styles`, `src/utils`, `src/hooks`.
+- Backend: `app/api/routes_operator.py` and `app/api/schemas.py` (one read-only route), `tests/test_retrieval_report.py`, `.dockerignore`.
+
+**Core logic in plain English.**
+- `records.ts` turns each record a tool returned into a typed refund, payment, schedule, loan or policy. If a field is missing or the wrong type, the record is shown as plain facts instead. Every figure on screen is a field of a record. The only figure computed in the browser is "balance remaining": the loan's balance shown against its original amount.
+- Citation numbers follow the order sources appear on screen, so the chips and cards both read 1, 2, 3.
+- Progress steps come from saved tool events. They are worded for customers, but every step was really recorded.
+- The account panel only collects records already read in this conversation. It never fetches more.
+- The Retrieval Inspector shows the query, the delivered policies and the keyword and meaning ranks the backend saved. The backend saves ranks only for the first search that returns a policy, so later searches say "not recorded".
+- The new route serves `evals/reports/retrieval.json` to operators. It reads a file and does nothing else.
+
+**Commands and results.** All are in the report's test table. In short: backend 82 passed, mock 9, real stack 6 (dev and deployed), viewport matrix 5, smoke 13/13. The fixture eval and the retrieval eval match the baseline exactly.
+
+**Failures found and fixed.**
+- Untitled UI's slide-out spread `className` onto the full-screen overlay, which pinned the panel to the left. Found in a screenshot and fixed in Relay's copy.
+- Untitled UI's table ignored `size="sm"`, and its native select gave the label and the select the same id. Both fixed.
+- The mock API returned records without IDs or merchant names, unlike the real API. Fixed in the mock rather than by weakening the parser.
+- The bundle reached 1,140 kB because copied components pulled in unused file icons and illustrations. Trimmed to 719 kB.
+- The independent review found the Retrieval Inspector could show one search's ranks under a later search. Fixed, along with five smaller findings.
+- Docker builds in this sandbox failed TLS through the session proxy. Worked around with locally re-tagged base images and a scratch Compose override. No repository file changed for this.
+
+**Decisions.** Indigo brand. Focused-conversation layout (DESIGN.md section 3). Native select for the demo scenario. Container queries for evidence cards. Dark mode and route splitting deferred.
+
+**Next step.** Split operator routes into lazy chunks, then run the live eval when paid calls are approved.

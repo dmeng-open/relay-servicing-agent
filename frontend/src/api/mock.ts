@@ -3,6 +3,7 @@ import type {
   CaseResult,
   Evidence,
   EvalReport,
+  RetrievalReport,
   FactValue,
   Message,
   Principal,
@@ -100,24 +101,32 @@ function evidence(source_id: string, kind: Evidence['kind'], title: string, fact
 }
 
 const loanL1 = evidence('loan:L1', 'loan', 'Loan L1 · Everyday Bike Co.', {
+  loan_id: 'L1',
+  merchant: 'Everyday Bike Co.',
   principal_cents: 60000,
   balance_cents: 45000,
   currency: 'USD',
   status: 'ACTIVE',
 })
 const refundR1 = evidence('refund:R1', 'refund', 'Refund R1', {
+  refund_id: 'R1',
+  loan_id: 'L1',
   amount_cents: 60000,
   currency: 'USD',
   status: 'PENDING',
   updated_at: '2026-11-24T15:00:00Z',
 })
 const scheduleL1 = evidence('schedule:S1-2', 'schedule', 'Next installment', {
+  schedule_id: 'S1-2',
+  loan_id: 'L1',
   amount_cents: 15000,
   currency: 'USD',
   due_at: '2026-12-05T00:00:00Z',
   status: 'DUE',
+  remaining_installments: 3,
 })
 const policyRefund = evidence('policy:POL-REFUND-PENDING@v1', 'policy', 'Demo policy · Pending refunds', {
+  policy_id: 'POL-REFUND-PENDING',
   excerpt: 'A pending refund does not change the payment schedule. Balances change only when the refund posts to the ledger.',
   version: 1,
   trust: 'first_party',
@@ -160,8 +169,8 @@ function scriptFor(principalId: string): Script {
       }
     }
     case 'C2': {
-      const settled = evidence('payment:P2A', 'payment', 'Payment P2A', { amount_cents: 15000, currency: 'USD', status: 'SETTLED', occurred_at: '2026-11-20T10:00:00Z' })
-      const pending = evidence('payment:P2B', 'payment', 'Payment P2B', { amount_cents: 15000, currency: 'USD', status: 'PENDING', occurred_at: '2026-11-20T10:02:00Z' })
+      const settled = evidence('payment:P2A', 'payment', 'Payment P2A', { payment_id: 'P2A', loan_id: 'L2', amount_cents: 15000, currency: 'USD', status: 'SETTLED', occurred_at: '2026-11-20T10:00:00Z' })
+      const pending = evidence('payment:P2B', 'payment', 'Payment P2B', { payment_id: 'P2B', loan_id: 'L2', amount_cents: 15000, currency: 'USD', status: 'PENDING', occurred_at: '2026-11-20T10:02:00Z' })
       return {
         steps: [
           { tool: 'list_loans', input: {}, status: 'ok', output_summary: '1 loan', evidence: [] },
@@ -410,6 +419,12 @@ export class MockRelayApi implements RelayApi {
   }
 
   async latestEvaluation(token: string): Promise<EvalReport | null> {
+    this.requireOperator(token)
+    return null
+  }
+
+  /** The mock has no measured retrieval report, so it shows the empty state rather than invented numbers. */
+  async retrievalEvaluation(token: string): Promise<RetrievalReport | null> {
     this.requireOperator(token)
     return null
   }

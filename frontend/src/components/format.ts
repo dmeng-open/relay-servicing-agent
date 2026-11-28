@@ -2,39 +2,22 @@ export function formatCents(cents: number, currency = 'USD') {
   return new Intl.NumberFormat('en-US', { style: 'currency', currency }).format(cents / 100)
 }
 
+/** Record dates are UTC calendar dates, so they are shown in UTC to avoid shifting a due date by a day. */
 export function formatDate(value: string) {
   return new Date(value).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric', timeZone: 'UTC' })
 }
 
-export function formatTime(value: string) {
-  return new Date(value).toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit', second: '2-digit' })
+export function formatDateTime(value: string) {
+  const date = new Date(value)
+  const day = date.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric', timeZone: 'UTC' })
+  const time = date.toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit', timeZone: 'UTC' })
+  return `${day}, ${time} UTC`
 }
 
-type Tone = 'neutral' | 'teal' | 'amber' | 'rose' | 'emerald' | 'indigo'
-export type { Tone }
+export function formatTime(value: string) {
+  return new Date(value).toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' })
+}
 
-export function statusTone(status: string): Tone {
-  switch (status.toUpperCase()) {
-    case 'OK':
-    case 'SETTLED':
-    case 'POSTED':
-    case 'COMPLETED':
-    case 'CREATED':
-    case 'PAID':
-      return 'emerald'
-    case 'PENDING':
-    case 'DUE':
-    case 'RUNNING':
-    case 'QUEUED':
-    case 'PROPOSED':
-      return 'amber'
-    case 'ERROR':
-    case 'TIMEOUT':
-    case 'DENIED':
-    case 'FAILED':
-    case 'EXPIRED':
-      return 'rose'
-    default:
-      return 'neutral'
-  }
+export function formatDuration(ms: number) {
+  return ms < 1000 ? `${ms} ms` : `${(ms / 1000).toFixed(ms < 10_000 ? 1 : 0)} s`
 }

@@ -5,5 +5,5 @@ __pycache__
 .mypy_cache
 .env
 tests
-evals/reports
+evals/reports/latest-*.json
 .cache
