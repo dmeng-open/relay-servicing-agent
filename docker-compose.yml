@@ -1,0 +1,56 @@
+name: relay
+
+x-backend-env: &backend-env
+  DATABASE_URL: postgresql+psycopg://relay:${POSTGRES_PASSWORD:-relay-local-only}@db:5432/relay?connect_timeout=5
+  MODEL_PROVIDER: ${MODEL_PROVIDER:-fixture}
+  MODEL_NAME: ${MODEL_NAME:-gpt-4.1-mini}
+  OPENAI_API_KEY: ${OPENAI_API_KEY:-}
+  DEMO_MODE: ${DEMO_MODE:-true}
+  ALLOW_LIVE_DEMO: ${ALLOW_LIVE_DEMO:-false}
+  AUTH_SECRET: ${AUTH_SECRET:-local-demo-secret-not-for-production-0000}
+  ALLOWED_ORIGINS: '["http://localhost:8080"]'
+
+services:
+  db:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_USER: relay
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-relay-local-only}
+      POSTGRES_DB: relay
+    ports:
+      - "127.0.0.1:${RELAY_DB_PORT:-5433}:5432"
+    volumes:
+      - relay-db:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U relay -d relay"]
+      interval: 3s
+      timeout: 3s
+      retries: 20
+
+  migrate:
+    build: ./backend
+    environment: *backend-env
+    command: ["sh", "-c", "alembic upgrade head && python -m app.db.seed"]
+    depends_on:
+      db:
+        condition: service_healthy
+
+  backend:
+    build: ./backend
+    environment: *backend-env
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+    restart: unless-stopped
+
+  web:
+    build: ./frontend
+    ports:
+      - "127.0.0.1:${RELAY_WEB_PORT:-8080}:8080"
+    depends_on:
+      backend:
+        condition: service_healthy
+    restart: unless-stopped
+
+volumes:
+  relay-db:

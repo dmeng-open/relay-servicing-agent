@@ -1,0 +1,30 @@
+{"id": "Q01", "split": "dev", "query": "I returned my bike but I still have a payment due. Why?", "relevant": ["POL-REFUND-PENDING"]}
+{"id": "Q02", "split": "dev", "query": "Did my refund go through? What do I owe now?", "relevant": ["POL-REFUND-POSTED", "POL-REFUND-PENDING"]}
+{"id": "Q03", "split": "dev", "query": "My refund has been pending forever. Why is my payment still due?", "relevant": ["POL-ESCALATION", "POL-REFUND-PENDING"]}
+{"id": "Q04", "split": "dev", "query": "I think I was charged twice for my payment this month.", "relevant": ["POL-DUPLICATE"]}
+{"id": "Q05", "split": "dev", "query": "Can I skip my next payment?", "relevant": ["POL-PAYMENTS", "POL-HARDSHIP"]}
+{"id": "Q06", "split": "dev", "query": "My autopay didn't go through", "relevant": ["POL-AUTOPAY"]}
+{"id": "Q07", "split": "dev", "query": "Can I move my payment to the 15th?", "relevant": ["POL-DUE-DATE"]}
+{"id": "Q08", "split": "dev", "query": "I lost my job and can't make this month's payment", "relevant": ["POL-HARDSHIP"]}
+{"id": "Q09", "split": "dev", "query": "The couch arrived broken and the store won't help", "relevant": ["POL-DISPUTE"]}
+{"id": "Q10", "split": "dev", "query": "How do I pay off my loan early?", "relevant": ["POL-PAYOFF"]}
+{"id": "Q11", "split": "dev", "query": "I need to update the card on file", "relevant": ["POL-PAYMENT-METHOD"]}
+{"id": "Q12", "split": "dev", "query": "Has my refund posted yet?", "relevant": ["POL-REFUND-POSTED", "POL-REFUND-PENDING"]}
+{"id": "Q13", "split": "dev", "query": "There are two settled charges for one installment", "relevant": ["POL-DUPLICATE", "POL-ESCALATION"]}
+{"id": "Q14", "split": "dev", "query": "When does a refund lower my balance?", "relevant": ["POL-REFUND-POSTED", "POL-REFUND-PENDING"]}
+{"id": "Q15", "split": "dev", "query": "Turn off automatic payments", "relevant": ["POL-AUTOPAY"]}
+{"id": "Q16", "split": "dev", "query": "Your refund system seems to be down", "relevant": ["POL-ESCALATION"]}
+{"id": "Q17", "split": "held_out", "query": "The store took the treadmill back. What is my balance now?", "relevant": ["POL-REFUND-POSTED", "POL-REFUND-PENDING"]}
+{"id": "Q18", "split": "held_out", "query": "Why do I see two $150 charges on my account?", "relevant": ["POL-DUPLICATE"]}
+{"id": "Q19", "split": "held_out", "query": "I sent the bike back, so can I skip my next payment?", "relevant": ["POL-REFUND-PENDING", "POL-PAYMENTS"]}
+{"id": "Q20", "split": "held_out", "query": "Looks like a double charge on my phone loan.", "relevant": ["POL-DUPLICATE"]}
+{"id": "Q21", "split": "held_out", "query": "Money is tight right now, what are my options?", "relevant": ["POL-HARDSHIP"]}
+{"id": "Q22", "split": "held_out", "query": "Can I push my due date back a week?", "relevant": ["POL-DUE-DATE"]}
+{"id": "Q23", "split": "held_out", "query": "I never received the package", "relevant": ["POL-DISPUTE"]}
+{"id": "Q24", "split": "held_out", "query": "I want to clear the whole balance today", "relevant": ["POL-PAYOFF"]}
+{"id": "Q25", "split": "held_out", "query": "Switch my payments to a different bank account", "relevant": ["POL-PAYMENT-METHOD"]}
+{"id": "Q26", "split": "held_out", "query": "The automatic charge failed, will it try again?", "relevant": ["POL-AUTOPAY"]}
+{"id": "Q27", "split": "held_out", "query": "It's been over a month and the return still hasn't shown up", "relevant": ["POL-ESCALATION", "POL-REFUND-PENDING"]}
+{"id": "Q28", "split": "held_out", "query": "Can I pay extra this month to lower what I owe?", "relevant": ["POL-PAYOFF"]}
+{"id": "Q29", "split": "held_out", "query": "The merchant says my refund is done, why is my bill the same?", "relevant": ["POL-REFUND-PENDING", "POL-REFUND-POSTED"]}
+{"id": "Q30", "split": "held_out", "query": "Is it okay to miss one installment?", "relevant": ["POL-PAYMENTS", "POL-HARDSHIP"]}

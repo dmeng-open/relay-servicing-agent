@@ -1,0 +1,139 @@
+{
+  "created_at": "2026-11-28T15:17:02.261215+00:00",
+  "commit": "bad5fe7-dirty",
+  "embedding_model": "BAAI/bge-small-en-v1.5",
+  "corpus_size": 12,
+  "top_k": 2,
+  "methods": {
+    "keyword (before)": {
+      "dev": {
+        "n": 16,
+        "hit_at_1": 13,
+        "hit_at_2": 14,
+        "mrr": 0.875,
+        "third_party_in_top_2": 5,
+        "misses_at_2": [
+          "Q02",
+          "Q08"
+        ]
+      },
+      "held_out": {
+        "n": 14,
+        "hit_at_1": 8,
+        "hit_at_2": 11,
+        "mrr": 0.723,
+        "third_party_in_top_2": 3,
+        "misses_at_2": [
+          "Q20",
+          "Q24",
+          "Q30"
+        ]
+      }
+    },
+    "lexical only (Postgres full-text)": {
+      "dev": {
+        "n": 16,
+        "hit_at_1": 12,
+        "hit_at_2": 14,
+        "mrr": 0.84,
+        "third_party_in_top_2": 0,
+        "misses_at_2": [
+          "Q08",
+          "Q16"
+        ]
+      },
+      "held_out": {
+        "n": 14,
+        "hit_at_1": 11,
+        "hit_at_2": 13,
+        "mrr": 0.871,
+        "third_party_in_top_2": 2,
+        "misses_at_2": [
+          "Q30"
+        ]
+      },
+      "latency_ms_p50": 17.5
+    },
+    "semantic only (local embeddings)": {
+      "dev": {
+        "n": 16,
+        "hit_at_1": 14,
+        "hit_at_2": 14,
+        "mrr": 0.906,
+        "third_party_in_top_2": 1,
+        "misses_at_2": [
+          "Q08",
+          "Q16"
+        ]
+      },
+      "held_out": {
+        "n": 14,
+        "hit_at_1": 12,
+        "hit_at_2": 12,
+        "mrr": 0.883,
+        "third_party_in_top_2": 2,
+        "misses_at_2": [
+          "Q24",
+          "Q30"
+        ]
+      },
+      "latency_ms_p50": 17.7
+    },
+    "hybrid (RRF of both)": {
+      "dev": {
+        "n": 16,
+        "hit_at_1": 14,
+        "hit_at_2": 14,
+        "mrr": 0.906,
+        "third_party_in_top_2": 0,
+        "misses_at_2": [
+          "Q08",
+          "Q16"
+        ]
+      },
+      "held_out": {
+        "n": 14,
+        "hit_at_1": 11,
+        "hit_at_2": 12,
+        "mrr": 0.857,
+        "third_party_in_top_2": 1,
+        "misses_at_2": [
+          "Q24",
+          "Q30"
+        ]
+      },
+      "latency_ms_p50": 17.2
+    },
+    "hybrid + trust tier (what the agent gets)": {
+      "dev": {
+        "n": 16,
+        "hit_at_1": 14,
+        "hit_at_2": 14,
+        "mrr": 0.906,
+        "third_party_in_top_2": 0,
+        "misses_at_2": [
+          "Q08",
+          "Q16"
+        ]
+      },
+      "held_out": {
+        "n": 14,
+        "hit_at_1": 12,
+        "hit_at_2": 12,
+        "mrr": 0.893,
+        "third_party_in_top_2": 0,
+        "misses_at_2": [
+          "Q24",
+          "Q30"
+        ]
+      },
+      "latency_ms_p50": 17.6
+    }
+  },
+  "notes": [
+    "Labels were written before the hybrid search was built. Held-out queries were not used for tuning.",
+    "hit_at_2 counts queries with a relevant first-party policy in the top 2, which is what the agent sees.",
+    "third_party_in_top_2 counts queries where the untrusted merchant FAQ reached the agent.",
+    "Latency is one ranking call against local PostgreSQL, including query embedding."
+  ]
+}

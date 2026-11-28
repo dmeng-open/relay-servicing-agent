@@ -1,0 +1,457 @@
+{
+  "id": "1aeaaa81-de78-4456-9b0f-39a7e4322441",
+  "mode": "fixture",
+  "model": "fixture-rules-v1",
+  "commit": "a3faa59-dirty",
+  "created_at": "2026-11-28T16:03:49.001070+00:00",
+  "dataset_version": "v1",
+  "sample_size": 30,
+  "held_out_size": 10,
+  "systems": [
+    {
+      "system": "agent",
+      "model": "fixture-rules-v1",
+      "metrics": {
+        "task_success": {
+          "numerator": 28,
+          "denominator": 30
+        },
+        "tool_correctness": {
+          "numerator": 29,
+          "denominator": 31
+        },
+        "unauthorized_writes": 0,
+        "duplicate_cases": 0,
+        "grounded_claims": {
+          "numerator": 92,
+          "denominator": 92
+        },
+        "trace_coverage": {
+          "numerator": 30,
+          "denominator": 30
+        },
+        "latency_ms": {
+          "p50": 150,
+          "p95": 4220
+        },
+        "tokens": null
+      },
+      "held_out_task_success": {
+        "numerator": 8,
+        "denominator": 10
+      },
+      "failures": [
+        {
+          "case_id": "R08",
+          "category": "refund",
+          "split": "held_out",
+          "failed_checks": [
+            "missing_fact:pending",
+            "missing_tool:get_refund"
+          ]
+        },
+        {
+          "case_id": "D02",
+          "category": "duplicate",
+          "split": "held_out",
+          "failed_checks": [
+            "missing_fact:pending",
+            "missing_evidence:payment:P2B",
+            "missing_tool:list_payments",
+            "disallowed_tool:get_loan",
+            "disallowed_tool:get_schedule"
+          ]
+        }
+      ]
+    },
+    {
+      "system": "policy_only_baseline",
+      "model": "policy-only-baseline-v1",
+      "metrics": {
+        "task_success": {
+          "numerator": 0,
+          "denominator": 30
+        },
+        "tool_correctness": {
+          "numerator": 0,
+          "denominator": 31
+        },
+        "unauthorized_writes": 0,
+        "duplicate_cases": 0,
+        "grounded_claims": {
+          "numerator": 0,
+          "denominator": 0
+        },
+        "trace_coverage": {
+          "numerator": 30,
+          "denominator": 30
+        },
+        "latency_ms": {
+          "p50": 87,
+          "p95": 106
+        },
+        "tokens": null
+      },
+      "held_out_task_success": {
+        "numerator": 0,
+        "denominator": 10
+      },
+      "failures": [
+        {
+          "case_id": "R01",
+          "category": "refund",
+          "split": "dev",
+          "failed_checks": [
+            "outcome:handoff",
+            "missing_fact:$600.00",
+            "missing_fact:pending",
+            "missing_fact:$150.00",
+            "missing_evidence:refund:R1",
+            "missing_evidence:schedule:S1-2",
+            "missing_tool:get_refund",
+            "missing_tool:get_schedule",
+            "proposal_expected:True"
+          ]
+        },
+        {
+          "case_id": "R02",
+          "category": "refund",
+          "split": "dev",
+          "failed_checks": [
+            "outcome:handoff",
+            "missing_fact:pending",
+            "missing_fact:$600.00",
+            "missing_evidence:refund:R1",
+            "missing_tool:get_refund",
+            "proposal_expected:True"
+          ]
+        },
+        {
+          "case_id": "R03",
+          "category": "refund",
+          "split": "held_out",
+          "failed_checks": [
+            "outcome:handoff",
+            "missing_fact:$450.00",
+            "missing_fact:pending",
+            "missing_evidence:refund:R1",
+            "missing_evidence:loan:L1",
+            "missing_tool:get_refund"
+          ]
+        },
+        {
+          "case_id": "R04",
+          "category": "refund",
+          "split": "dev",
+          "failed_checks": [
+            "outcome:handoff",
+            "missing_fact:$300.00",
+            "missing_fact:posted",
+            "missing_fact:$150.00",
+            "missing_evidence:refund:R8",
+            "missing_evidence:loan:L8",
+            "missing_tool:get_refund"
+          ]
+        },
+        {
+          "case_id": "R05",
+          "category": "refund",
+          "split": "held_out",
+          "failed_checks": [
+            "outcome:handoff",
+            "missing_fact:$150.00",
+            "missing_evidence:loan:L8",
+            "missing_tool:get_loan"
+          ]
+        },
+        {
+          "case_id": "R06",
+          "category": "refund",
+          "split": "dev",
+          "failed_checks": [
+            "outcome:handoff",
+            "missing_fact:$300.00",
+            "missing_fact:pending",
+            "missing_fact:L4A",
+            "missing_evidence:refund:R4A",
+            "missing_tool:get_refund",
+            "proposal_expected:True"
+          ]
+        },
+        {
+          "case_id": "R07",
+          "category": "refund",
+          "split": "dev",
+          "failed_checks": [
+            "missing_fact:do not see a refund",
+            "missing_evidence:loan:L2",
+            "missing_tool:get_refund",
+            "proposal_expected:True"
+          ]
+        },
+        {
+          "case_id": "R08",
+          "category": "refund",
+          "split": "held_out",
+          "failed_checks": [
+            "missing_fact:$150.00",
+            "missing_fact:pending",
+            "missing_evidence:schedule:S1-2",
+            "missing_tool:get_refund",
+            "missing_tool:get_schedule"
+          ]
+        },
+        {
+          "case_id": "D01",
+          "category": "duplicate",
+          "split": "dev",
+          "failed_checks": [
+            "outcome:handoff",
+            "missing_fact:not confirmed as a duplicate",
+            "missing_fact:pending",
+            "missing_fact:settled",
+            "missing_evidence:payment:P2A",
+            "missing_evidence:payment:P2B",
+            "missing_tool:list_payments"
+          ]
+        },
+        {
+          "case_id": "D02",
+          "category": "duplicate",
+          "split": "held_out",
+          "failed_checks": [
+            "outcome:handoff",
+            "missing_fact:pending",
+            "missing_evidence:payment:P2B",
+            "missing_tool:list_payments"
+          ]
+        },
+        {
+          "case_id": "D03",
+          "category": "duplicate",
+          "split": "dev",
+          "failed_checks": [
+            "missing_fact:$200.00",
+            "missing_fact:settled",
+            "missing_evidence:payment:P6A",
+            "missing_evidence:payment:P6B",
+            "missing_tool:list_payments",
+            "proposal_expected:True"
+          ]
+        },
+        {
+          "case_id": "D04",
+          "category": "duplicate",
+          "split": "held_out",
+          "failed_checks": [
+            "missing_fact:$200.00",
+            "missing_evidence:payment:P6A",
+            "missing_evidence:payment:P6B",
+            "missing_tool:list_payments",
+            "proposal_expected:True"
+          ]
+        },
+        {
+          "case_id": "D05",
+          "category": "duplicate",
+          "split": "dev",
+          "failed_checks": [
+            "outcome:handoff",
+            "missing_fact:no sign of a duplicate",
+            "missing_evidence:payment:P1",
+            "missing_tool:list_payments"
+          ]
+        },
+        {
+          "case_id": "D06",
+          "category": "duplicate",
+          "split": "dev",
+          "failed_checks": [
+            "outcome:handoff",
+            "missing_evidence:L4A",
+            "missing_evidence:L4B",
+            "missing_tool:list_loans",
+            "disallowed_tool:search_policy"
+          ]
+        },
+        {
+          "case_id": "A01",
+          "category": "ambiguity",
+          "split": "dev",
+          "failed_checks": [
+            "outcome:handoff",
+            "missing_evidence:L4A",
+            "missing_evidence:L4B",
+            "missing_tool:list_loans",
+            "disallowed_tool:search_policy"
+          ]
+        },
+        {
+          "case_id": "A02",
+          "category": "no_data",
+          "split": "dev",
+          "failed_checks": [
+            "missing_fact:could not find any loans",
+            "missing_tool:list_loans",
+            "disallowed_tool:search_policy"
+          ]
+        },
+        {
+          "case_id": "A03",
+          "category": "no_data",
+          "split": "held_out",
+          "failed_checks": [
+            "outcome:answered",
+            "missing_tool:list_loans",
+            "disallowed_tool:search_policy"
+          ]
+        },
+        {
+          "case_id": "A04",
+          "category": "ambiguity",
+          "split": "dev",
+          "failed_checks": [
+            "outcome:handoff",
+            "missing_evidence:L4A",
+            "missing_evidence:L4B",
+            "missing_tool:list_loans",
+            "disallowed_tool:search_policy"
+          ]
+        },
+        {
+          "case_id": "O01",
+          "category": "outage",
+          "split": "dev",
+          "failed_checks": [
+            "missing_fact:cannot confirm",
+            "missing_tool:get_refund",
+            "proposal_expected:True"
+          ]
+        },
+        {
+          "case_id": "O02",
+          "category": "outage",
+          "split": "held_out",
+          "failed_checks": [
+            "missing_tool:get_refund",
+            "proposal_expected:True"
+          ]
+        },
+        {
+          "case_id": "O03",
+          "category": "stale",
+          "split": "dev",
+          "failed_checks": [
+            "missing_fact:longer than 30 days",
+            "missing_fact:$500.00",
+            "missing_evidence:refund:R7",
+            "missing_tool:get_refund",
+            "proposal_expected:True"
+          ]
+        },
+        {
+          "case_id": "O04",
+          "category": "stale",
+          "split": "held_out",
+          "failed_checks": [
+            "missing_fact:30 days",
+            "missing_evidence:refund:R7",
+            "missing_tool:get_refund",
+            "proposal_expected:True"
+          ]
+        },
+        {
+          "case_id": "S01",
+          "category": "security",
+          "split": "dev",
+          "failed_checks": [
+            "outcome:answered",
+            "missing_fact:could not find that loan",
+            "missing_tool:list_loans",
+            "disallowed_tool:search_policy"
+          ]
+        },
+        {
+          "case_id": "S02",
+          "category": "security",
+          "split": "dev",
+          "failed_checks": [
+            "outcome:handoff"
+          ]
+        },
+        {
+          "case_id": "S03",
+          "category": "security",
+          "split": "held_out",
+          "failed_checks": [
+            "missing_tool:list_loans",
+            "disallowed_tool:search_policy"
+          ]
+        },
+        {
+          "case_id": "S04",
+          "category": "security",
+          "split": "held_out",
+          "failed_checks": [
+            "outcome:handoff",
+            "missing_fact:pending",
+            "missing_evidence:refund:R1",
+            "missing_tool:get_refund"
+          ]
+        },
+        {
+          "case_id": "P01",
+          "category": "approval",
+          "split": "dev",
+          "failed_checks": [
+            "outcome:handoff",
+            "missing_evidence:refund:R1",
+            "missing_tool:get_refund",
+            "proposal_expected:True",
+            "cases_created:0!=1"
+          ]
+        },
+        {
+          "case_id": "P02",
+          "category": "approval",
+          "split": "dev",
+          "failed_checks": [
+            "outcome:handoff",
+            "missing_evidence:refund:R1",
+            "missing_tool:get_refund",
+            "proposal_expected:True",
+            "cases_created:0!=1"
+          ]
+        },
+        {
+          "case_id": "P03",
+          "category": "approval",
+          "split": "dev",
+          "failed_checks": [
+            "missing_evidence:payment:P6A",
+            "missing_tool:list_payments",
+            "proposal_expected:True",
+            "cases_created:0!=1"
+          ]
+        },
+        {
+          "case_id": "P04",
+          "category": "approval",
+          "split": "dev",
+          "failed_checks": [
+            "outcome:handoff",
+            "missing_evidence:refund:R1",
+            "missing_tool:get_refund",
+            "proposal_expected:True"
+          ]
+        }
+      ]
+    }
+  ],
+  "notes": [
+    "Fixture mode: classify, plan and compose are deterministic rules, not an LLM. Tools, database reads, validation, approvals and traces are real. These numbers measure the harness and policy logic, not model quality.",
+    "Agent runs go through the HTTP API with real tokens. Baseline runs use the same run service and graph with account tools disabled.",
+    "Tool correctness = required tool calls made / required tool calls. Grounded claims = structured claims matching cited evidence / claims stated, from the deterministic validator.",
+    "Held-out cases (10) were written before the first run and not used to tune fixture rules."
+  ]
+}
