@@ -1,6 +1,6 @@
 # Relay
 
-**Customer-service AI that shows its work.**
+**AI customer service you can trust with people's money.**
 
 English · [中文](README.zh-CN.md)
 
@@ -10,31 +10,32 @@ English · [中文](README.zh-CN.md)
 ![React 19](https://img.shields.io/badge/React-19-61dafb)
 ![PostgreSQL 17](https://img.shields.io/badge/PostgreSQL-17-336791)
 
-![A customer asks why a payment is still due after a return. Relay answers with numbered citations, and an account panel lists only the records it read.](docs/screenshots/after/desktop-refund-answer.png)
+Support teams answer the same questions all day: *Where's my refund? Why was I charged twice? Do I still have to pay?* These are the questions AI should take off their plate, and the ones companies least trust it with. One wrong number means a complaint, a chargeback or a letter from a regulator.
 
-Most support bots sound confident. Relay has to be right.
+Relay is an end-to-end blueprint for closing that gap. Its agent answers money questions from the customer's real records, acts only with their permission, and gives the team what it needs to run the agent with confidence.
 
-> **Customer:** I returned my bike but I still have a payment due. Why?
->
-> **Relay:** Your $600.00 refund on loan L1 is still pending. A pending refund doesn't change your payment schedule, so your next $150.00 installment is still due Dec 5.
+![A customer asks why a payment is still due after a return. Relay answers with cited figures, and an account panel lists the records it read.](docs/screenshots/after/desktop-refund-answer.png)
 
-Every number in that answer links to the record it came from, and code checked each one before the customer saw it.
+## What it unlocks
 
-## Why Relay
+- **It answers the hard questions, not just FAQs.** Refunds, payment schedules, possible duplicate charges and customers with several loans are answered from the customer's own data, and every figure is cited.
+- **It gets things done.** It can open a servicing case for the customer, but only after they approve, and only once. Ten approvals arriving together still make one case.
+- **It knows when to step back.** An outage, an unclear question or an answer it can't verify goes to a person cleanly. It never guesses.
+- **It's ready for customers' own AI agents.** A customer can give their personal AI assistant a short-lived, read-only pass to ask on their behalf. The assistant can ask questions but can't take actions.
+- **It's built to be run.** The operator console replays every run step by step, and the built-in evaluations report results honestly, misses included.
+- **It's one pattern for many industries.** The model proposes and code decides. With different business rules, the same architecture fits insurance claims, banking or billing support.
 
-- **Every fact comes with a receipt.** Amounts, dates and statuses are cited to the exact record.
-- **Code has the final word.** The model drafts. A validator checks every claim against the records it read. If anything is off, the customer gets a person, not a guess.
-- **It can't act behind anyone's back.** The agent's tools are read-only. The one write, opening a servicing case, needs the customer's click, and clicking twice still makes one case. Ten approvals at once still make one.
-- **It doesn't take orders from strangers.** A planted FAQ tries to make it lie. Search ranks it below real policy, and the checker blocks what it claims.
-- **Nothing happens off the record.** Every tool call is traced, with inputs, outputs and timing.
+## How it stays safe
+
+The model drafts the answer. Code then checks every amount, date and status against the records, and only the approval service can write anything. Untrusted text, from a planted FAQ to a prompt-injection attempt, is handled as data and never followed as an instruction.
 
 ## By the numbers
 
-| 28 / 30 | 92 / 92 | 0 | 0 |
+| 28 / 30 | 0 / 30 | 92 / 92 | 0 |
 |:---:|:---:|:---:|:---:|
-| tasks solved, 10 held out | claims grounded in records | unauthorized writes | duplicate cases |
+| tasks solved | solved without account access | claims backed by records | unauthorized or duplicate writes |
 
-Measured in fixture mode, which tests the harness and business logic rather than an LLM. Tool correctness is 93.5%, short of the 95% target, and live-model quality isn't measured yet. [Full report →](docs/09-EVALUATION-HARNESS.md)
+The agent was tested on 30 scenarios, 10 of them held out from tuning. These results come from fixture mode, where fixed rules stand in for the model, so they test the system rather than an LLM. Tool correctness is 93.5%, short of the 95% target, and live-model quality hasn't been measured yet. [Full report →](docs/09-EVALUATION-HARNESS.md)
 
 ## Try it
 
@@ -43,14 +44,14 @@ git clone https://github.com/dmeng-open/relay-servicing-agent.git
 cd relay-servicing-agent && docker compose up --build
 ```
 
-Open http://localhost:8080 and pick a scenario: refunds, duplicate charges, outages, another customer's loan, prompt injection. No API key needed.
+Open http://localhost:8080 and pick a scenario: a refund, a duplicate charge, an outage, a request about another customer's loan, or a prompt injection. No API key is needed.
 
 ## Under the hood
 
-React 19 · FastAPI · LangGraph · PostgreSQL 17, with hybrid search over full text and local embeddings, so customer text never leaves the backend.
+Relay runs on React 19, FastAPI, LangGraph and PostgreSQL 17. Hybrid policy search combines full-text search with a local embedding model, so customer text never leaves the backend.
 
 [System design](docs/SYSTEM-DESIGN.md) · [Design philosophy](docs/DESIGN-PHILOSOPHY.md) · [Search eval](docs/RAG-EVALUATION.md) · [Develop, test and live mode](docs/DEVELOPMENT.md) · [Status and limitations](docs/STATUS.md)
 
 ---
 
-Independent demo with fictional data. No real customers, no real money, no connection to any company. MIT licensed.
+Relay is an independent demo with fictional data: no real customers, no real money and no connection to any company. It's MIT licensed.
