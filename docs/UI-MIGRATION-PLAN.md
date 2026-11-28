@@ -35,7 +35,7 @@ Packages the CLI adds only for components Relay doesn't use (`input-otp`, `@unti
 
 ## 4. Licensing
 
-The components come from the open-source repository `github.com/untitleduico/react`, MIT licence, copied by the official CLI without a PRO key. PRO components and page examples are not used and no PRO source was copied. Untitled UI's licence covers only those files. The CLI copied an Affirm payment logo along with other payment icons. CLAUDE.md forbids Affirm branding, so every copied file Relay doesn't import is deleted.
+The components come from the open-source repository `github.com/untitleduico/react`, MIT licence, copied by the official CLI without a PRO key. PRO components and page examples are not used and no PRO source was copied. Untitled UI's licence covers only those files. The CLI copied real companies' payment icons. CLAUDE.md forbids real company branding, so every copied file Relay doesn't import is deleted.
 
 ## 5. Component mapping
 
@@ -107,7 +107,7 @@ Listed in [UI-UX-AUDIT.md section 11](UI-UX-AUDIT.md#11-protected-capabilities).
 
 | # | Task | Depends on | Acceptance | Verify | Estimate |
 |---|---|---|---|---|---|
-| T1 | Foundation: CLI init (indigo), add components, `@/` alias, Inter, prune unused copies | none | App renders unchanged pages with Untitled UI CSS loaded; no Affirm files | typecheck, lint, build, mock e2e | 45 min |
+| T1 | Foundation: CLI init (indigo), add components, `@/` alias, Inter, prune unused copies | none | App renders unchanged pages with Untitled UI CSS loaded; no third-party brand files | typecheck, lint, build, mock e2e | 45 min |
 | T2 | Relay primitives: status table, alert, mode badge, page header, wordmark | T1 | Old `ui.tsx` deleted, all imports moved | typecheck, mock e2e | 30 min |
 | T3 | Shell: sidebar with groups, collapse, mobile header, account card, skip link | T2 | Nav works at 1440 and 390, keyboard reaches skip link then nav | mock e2e (updated selectors) | 45 min |
 | T4 | Workspace frame: header with demo toolbar, welcome, composer, smart scroll | T3 | Suggestions send real questions; scrolling up stops auto-follow | mock + real e2e | 60 min |

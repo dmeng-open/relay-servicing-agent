@@ -69,7 +69,7 @@ Button, ButtonUtility, CloseButton, Badge, BadgeWithDot, BadgeWithIcon, Avatar, 
 | `empty-state.tsx` | Trimmed to the slots used; title is an `h2` | The unused slots pulled about 300 kB of source; pages already have an `h1` |
 | `mobile-header.tsx` | Relay wordmark | Upstream showed the Untitled UI logo |
 
-The CLI also copied payment logos, including Affirm's. CLAUDE.md forbids Affirm branding, so they were deleted. `scripts/unreachable.mjs` lists every copied file the app never imports. Run it after any `untitledui add`.
+The CLI also copied real companies' payment logos. CLAUDE.md forbids real company branding, so they were deleted. `scripts/unreachable.mjs` lists every copied file the app never imports. Run it after any `untitledui add`.
 
 ## Frontend architecture
 

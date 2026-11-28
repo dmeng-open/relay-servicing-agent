@@ -27,6 +27,7 @@ Start with the [project README](../README.md) for what Relay is and how to run i
 | [08-SECURITY-RELIABILITY.md](08-SECURITY-RELIABILITY.md) | Access control, the one write, limits and failure handling |
 | [09-EVALUATION-HARNESS.md](09-EVALUATION-HARNESS.md) | The two evals, their metrics and latest results |
 | [10-IMPLEMENTATION-PLAN.md](10-IMPLEMENTATION-PLAN.md) | Build phases and their status |
+| [DEVELOPMENT.md](DEVELOPMENT.md) | Local dev setup, and every test and eval command |
 | [11-DEPLOYMENT.md](11-DEPLOYMENT.md) | Docker Compose, settings, commands and rollback |
 | [12-ACCEPTANCE-CRITERIA.md](12-ACCEPTANCE-CRITERIA.md) | Release criteria and what is not yet met |
 

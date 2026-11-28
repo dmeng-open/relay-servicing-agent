@@ -1,8 +1,8 @@
 # Relay execution plan
 
-This is the plan as written in Phase 0. It is kept as a record and not updated. Every phase in it is done. Phase 8 (hybrid policy search) was added later. docs/13, an interview brief, was removed before publishing. For progress, read [10-IMPLEMENTATION-PLAN.md](10-IMPLEMENTATION-PLAN.md) and [STATUS.md](STATUS.md).
+This is the plan as written in Phase 0. It is kept as a record and not updated. Every phase in it is done. Phase 8 (hybrid policy search) was added later. For progress, read [10-IMPLEMENTATION-PLAN.md](10-IMPLEMENTATION-PLAN.md) and [STATUS.md](STATUS.md).
 
-This plan turns docs/00 to docs/13 into small tasks. Each task has an ID, a priority, a timebox, its dependencies, and the acceptance test that closes it. A task is done only when its acceptance test ran and passed. Results go into docs/BUILD-LOG.md. Session state goes into docs/STATUS.md.
+This plan turns docs/00 to docs/12 into small tasks. Each task has an ID, a priority, a timebox, its dependencies, and the acceptance test that closes it. A task is done only when its acceptance test ran and passed. Results go into docs/BUILD-LOG.md. Session state goes into docs/STATUS.md.
 
 The done condition for the whole program is docs/12-ACCEPTANCE-CRITERIA.md with every box checked against real evidence, or a box explicitly reported as cut.
 
