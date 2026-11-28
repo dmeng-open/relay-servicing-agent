@@ -225,3 +225,29 @@ One section per phase. Each section lists what works, the files changed, the cor
 **Failure.** The first docs commit (`b907931`) went in while `test_docs.py` failed lint (two lines over 120 characters), because a shell chain stopped before the log update but the commit line still ran. The follow-up commit fixes the lint and adds this entry.
 
 **Next step.** Unchanged: run the live eval when paid calls are approved.
+
+## Phase 10. UI transformation: audit and design (T0)
+
+This phase starts the move of the frontend to the Untitled UI React design system. The backend, agent and retrieval stay as they are.
+
+**What was done.** Read the code, ran everything, and captured the "before" state. [UI-UX-AUDIT.md](UI-UX-AUDIT.md) lists the current architecture, the hybrid search as implemented, 17 UX problems, the component inventory and the protected capabilities. [DESIGN.md](DESIGN.md) compares three layouts and picks a focused conversation with on-demand context. [UI-MIGRATION-PLAN.md](UI-MIGRATION-PLAN.md) maps every component and sets 15 tasks with acceptance checks.
+
+**Environment.** PostgreSQL 16 from the cloud environment on port 5433 (its `relay` role uses the repo's local password). The session has live-model variables set (`MODEL_PROVIDER=openai`, `ALLOW_LIVE_DEMO`, `AUTH_SECRET`, a key). Test, eval and dev-server commands ran with those removed, so fixture mode was used and no paid calls were made.
+
+**Commands and results (baseline).**
+- `uv run pytest -q`: 79 passed. With the session's live variables left set, 2 config tests fail because they assert defaults.
+- `ruff check`, `ruff format --check`, `mypy app evals`: clean.
+- `npm run typecheck`, `lint`, `build`: clean.
+- UI mock Playwright suite: 6 passed. Real-stack suite against the dev server and a fixture backend: 6 passed, after the fixture eval had stored a report.
+- `evals.run --mode fixture`: agent 28/30, held out 8/10, tools 29/31, grounded 92/92, baseline 0/30. Same counts and failures as the committed report. Latency p50 / p95 64 / 4086 ms (committed: 150 / 4220).
+- `evals.retrieval`: every count and MRR identical to the committed report. The regenerated file was reverted because only timestamps and latency differed.
+
+**Changes.** `frontend/playwright.config.ts` takes an optional `PW_CHROMIUM` path, because this machine's preinstalled Chromium is a different build from the one the pinned Playwright downloads. `frontend/e2e/ui-mock.spec.ts` takes `SHOTS_DIR` like the real-stack suite. Screenshots in `docs/screenshots/before/`. `backend/evals/reports/latest-fixture.json` is the fresh fixture report.
+
+**Decisions.**
+- Install with the official Untitled UI CLI, after checking on a scratch copy that `init` on an existing Vite project changes only one import line and adds CSS files.
+- Brand colour indigo, because teal is too close to the green "success" scale.
+- One small read-only backend route to show the existing retrieval eval report. No retrieval code changes.
+- Dark mode deferred (P2).
+
+**Next step.** T1: install the foundation.

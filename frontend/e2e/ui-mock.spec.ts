@@ -1,6 +1,6 @@
 import { expect, test, type Page } from '@playwright/test'
 
-const SHOTS = '../docs/screenshots/phase1'
+const SHOTS = process.env.SHOTS_DIR ?? '../docs/screenshots/phase1'
 const desktop = { width: 1440, height: 900 }
 const mobile = { width: 390, height: 844 }
 
