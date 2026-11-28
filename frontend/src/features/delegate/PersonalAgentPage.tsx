@@ -15,7 +15,7 @@ import { useApp, useSession } from '../../app/context'
 import { formatTime } from '../../components/format'
 import { AccountEvidence, type Cite } from '../financial/AccountEvidence'
 import { KnowledgeEvidence } from '../financial/KnowledgeEvidence'
-import { citationNumbers, displayOrder, groupRecords, parseRecord, sourceAnchor } from '../financial/records'
+import { citationNumbers, displayOrder, groupRecords, parseRecord, sourceAnchor, uniqueRefs } from '../financial/records'
 import { TraceTimeline } from '../trace/TraceTimeline'
 import { applyEvent, initialRunView, type RunView } from '../workspace/runState'
 
@@ -120,6 +120,7 @@ export function PersonalAgentPage() {
   const [view, setView] = useState<RunView | null>(null)
   const [error, setError] = useState<string | null>(null)
   const [attempt, setAttempt] = useState<Attempt | null>(null)
+  const [starting, setStarting] = useState(false)
   const stream = useRef<AbortController | null>(null)
 
   useEffect(() => () => stream.current?.abort(), [])
@@ -142,8 +143,12 @@ export function PersonalAgentPage() {
     setError(null)
     setAttempt(null)
     setView(null)
+    setStarting(true)
     try {
       const { run_id } = await api.startDelegatedInvestigation(grant.token, message)
+      // A newer investigation started while this one was being accepted; this one is no longer shown.
+      if (abort.signal.aborted) return
+      setStarting(false)
       let current = initialRunView(run_id)
       setView(current)
       await api.streamEvents(grant.token, run_id, {
@@ -155,7 +160,9 @@ export function PersonalAgentPage() {
         },
       })
     } catch (err) {
-      if (!abort.signal.aborted) setError(err instanceof RelayApiError ? `${err.message} (${err.status} ${err.code})` : err instanceof Error ? err.message : 'Investigation failed')
+      if (abort.signal.aborted) return
+      setStarting(false)
+      setError(err instanceof RelayApiError ? `${err.message} (${err.status} ${err.code})` : err instanceof Error ? err.message : 'Investigation failed')
     }
   }
 
@@ -173,7 +180,7 @@ export function PersonalAgentPage() {
   const result = view?.result ?? null
   const evidence = useMemo(() => {
     const all = new Map((view?.evidence ?? []).map((e) => [e.source_id, parseRecord(e)]))
-    const refs = result?.evidence_refs ?? []
+    const refs = uniqueRefs(result?.evidence_refs ?? [])
     const cited = groupRecords(
       refs.flatMap((r) => {
         const rec = all.get(r)
@@ -228,7 +235,7 @@ export function PersonalAgentPage() {
           <Step n={2} title="Your agent asks a question" done={result !== null}>
             <TextArea label="Agent's question" rows={2} value={message} onChange={setMessage} isDisabled={!grant} />
             <div>
-              <Button color="primary" size="md" onClick={() => void investigate()} isDisabled={!grant || !message.trim() || running} isLoading={running} showTextWhileLoading>
+              <Button color="primary" size="md" onClick={() => void investigate()} isDisabled={!grant || !message.trim() || running || starting} isLoading={running || starting} showTextWhileLoading>
                 Submit investigation
               </Button>
             </div>

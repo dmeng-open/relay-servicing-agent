@@ -251,3 +251,35 @@ This phase starts the move of the frontend to the Untitled UI React design syste
 - Dark mode deferred (P2).
 
 **Next step.** T1: install the foundation.
+
+## Phase 11. UI transformation: build, review, regression and deployment (T1 to T15)
+
+**What works.** Every page runs on Untitled UI React: the shell, the Customer Workspace, Agent Runs, Evaluations and Personal Agent. Details, the component list and before and after screenshots are in [UI-TRANSFORMATION-REPORT.md](UI-TRANSFORMATION-REPORT.md).
+
+**Files.**
+- Frontend: `src/app/Shell.tsx`, `src/app/context.ts`, `src/app/operator.ts`, `src/components/relay/*`, `src/features/financial/*` (new), `src/features/workspace/{WorkspacePage,Turn,Welcome,Composer,AccountPanel,useStickToBottom}.tsx`, `src/features/trace/{TraceTimeline,RetrievalInspector}.tsx`, `src/features/{runs,evals,delegate}/*`, `src/api/{client,http,mock,types}.ts`, `src/index.css`, `index.html`, `public/favicon.svg`, `scripts/unreachable.mjs`, all three e2e specs.
+- Deleted: `components/ui.tsx`, `features/trace/TraceInspector.tsx`, `features/workspace/{TurnView,EvidenceCard,ApprovalCard}.tsx`.
+- Untitled UI copies under `src/components/{base,application,foundations}` and `src/styles`, `src/utils`, `src/hooks`.
+- Backend: `app/api/routes_operator.py` and `app/api/schemas.py` (one read-only route), `tests/test_retrieval_report.py`, `.dockerignore`.
+
+**Core logic in plain English.**
+- `records.ts` turns each record a tool returned into a typed refund, payment, schedule, loan or policy. If a field is missing or the wrong type, the record is shown as plain facts instead. Every figure on screen is a field of a record. The only figure computed in the browser is "balance remaining": the loan's balance shown against its original amount.
+- Citation numbers follow the order sources appear on screen, so the chips and cards both read 1, 2, 3.
+- Progress steps come from saved tool events. They are worded for customers, but every step was really recorded.
+- The account panel only collects records already read in this conversation. It never fetches more.
+- The Retrieval Inspector shows the query, the delivered policies and the keyword and meaning ranks the backend saved. The backend saves ranks only for the first search that returns a policy, so later searches say "not recorded".
+- The new route serves `evals/reports/retrieval.json` to operators. It reads a file and does nothing else.
+
+**Commands and results.** All are in the report's test table. In short: backend 82 passed, mock 9, real stack 6 (dev and deployed), viewport matrix 5, smoke 13/13. The fixture eval and the retrieval eval match the baseline exactly.
+
+**Failures found and fixed.**
+- Untitled UI's slide-out spread `className` onto the full-screen overlay, which pinned the panel to the left. Found in a screenshot and fixed in Relay's copy.
+- Untitled UI's table ignored `size="sm"`, and its native select gave the label and the select the same id. Both fixed.
+- The mock API returned records without IDs or merchant names, unlike the real API. Fixed in the mock rather than by weakening the parser.
+- The bundle reached 1,140 kB because copied components pulled in unused file icons and illustrations. Trimmed to 719 kB.
+- The independent review found the Retrieval Inspector could show one search's ranks under a later search. Fixed, along with five smaller findings.
+- Docker builds in this sandbox failed TLS through the session proxy. Worked around with locally re-tagged base images and a scratch Compose override. No repository file changed for this.
+
+**Decisions.** Indigo brand. Focused-conversation layout (DESIGN.md section 3). Native select for the demo scenario. Container queries for evidence cards. Dark mode and route splitting deferred.
+
+**Next step.** Split operator routes into lazy chunks, then run the live eval when paid calls are approved.

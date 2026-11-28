@@ -17,6 +17,8 @@ Start with the [project README](../README.md) for what Relay is and how to run i
 | [00-PROJECT-VISION.md](00-PROJECT-VISION.md) | Goal, users, scope and what is built |
 | [01-PRODUCT-REQUIREMENTS.md](01-PRODUCT-REQUIREMENTS.md) | The customer journeys |
 | [02-UI-UX-DESIGN.md](02-UI-UX-DESIGN.md) | Layout, pages and UI rules |
+| [DESIGN.md](DESIGN.md) | The Untitled UI design system as Relay uses it: layout choice, tokens, components, generative financial UI |
+| [UI-MIGRATION-PLAN.md](UI-MIGRATION-PLAN.md) | How each old component maps to Untitled UI, and the task plan |
 | [03-DOMAIN-DESIGN.md](03-DOMAIN-DESIGN.md) | The fictional customers, servicing rules and case lifecycle |
 | [04-SYSTEM-ARCHITECTURE.md](04-SYSTEM-ARCHITECTURE.md) | Architecture in brief |
 | [05-AGENT-DESIGN.md](05-AGENT-DESIGN.md) | The agent loop, tools, limits and the answer checker |
@@ -35,7 +37,9 @@ Start with the [project README](../README.md) for what Relay is and how to run i
 | [STATUS.md](STATUS.md) | Where things stand and what is open |
 | [RELEASE-CHECKLIST.md](RELEASE-CHECKLIST.md) | The evidence behind each release criterion |
 | [DEMO.md](DEMO.md) | A 90-second walkthrough, key ideas and known limitations |
-| [screenshots/](screenshots/) | UI screenshots from browser test runs, one folder per phase. `final/` is the current UI. |
+| [UI-TRANSFORMATION-REPORT.md](UI-TRANSFORMATION-REPORT.md) | The Untitled UI redesign: what changed, what was preserved, test results |
+| [UI-UX-AUDIT.md](UI-UX-AUDIT.md) | The UI and the hybrid search as they were before the redesign |
+| [screenshots/](screenshots/) | UI screenshots from browser test runs. `after/` is the current UI, `before/` is the UI before the redesign, and the other folders are earlier phases. |
 
 ## History
 

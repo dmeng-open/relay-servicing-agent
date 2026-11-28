@@ -42,6 +42,10 @@ export function TraceTimeline({ view, showRetrieval = true }: { view: RunView | 
       </EmptyState>
     )
 
+  // The backend emits a policy's evidence (and so its ranks) only for the first search that returned it.
+  const firstSearchFor = new Map<string, string>()
+  for (const call of view.tools) if (call.tool === 'search_policy') for (const id of call.source_ids) if (!firstSearchFor.has(id)) firstSearchFor.set(id, call.call_id)
+
   const longest = Math.max(1, ...view.tools.map((t) => t.duration_ms ?? 0))
   return (
     <div className="flex flex-col gap-5">
@@ -95,7 +99,7 @@ export function TraceTimeline({ view, showRetrieval = true }: { view: RunView | 
                     <CodeBlock value={call.input} label={`${call.tool} input`} />
                   </div>
                 </details>
-                {showRetrieval && call.tool === 'search_policy' && call.status !== 'running' && <RetrievalInspector call={call} policies={policies} />}
+                {showRetrieval && call.tool === 'search_policy' && call.status !== 'running' && <RetrievalInspector call={call} policies={policies} ranksRecordedHere={(id) => firstSearchFor.get(id) === call.call_id} />}
               </div>
             </li>
           ))}

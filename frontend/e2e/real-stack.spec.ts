@@ -41,6 +41,10 @@ test('refund journey on the real backend with approval and idempotent replay', a
   await expect(page.getByRole('article', { name: 'Refund of $600.00' })).toContainText('$600.00')
   await expect(page.getByRole('article', { name: 'Next payment of $150.00' })).toContainText('Dec 5, 2026')
   await expect(page.getByRole('article', { name: 'Loan L1, Everyday Bike Co.' })).toContainText('$450.00')
+  await page.locator('section[aria-label="Conversation"] > div').first().evaluate((el) => {
+    const said = [...el.querySelectorAll('[aria-label="You said"]')].at(-1) as HTMLElement | undefined
+    if (said) el.scrollTo(0, said.offsetTop - 24)
+  })
   await page.screenshot({ path: `${SHOTS}/desktop-refund-answer.png` })
 
   // The retrieval inspector shows exactly the ranks the run recorded.
@@ -133,7 +137,7 @@ test('delegated agent can investigate but not approve', async ({ page }) => {
   await expect(page.getByTestId('delegated-result')).toContainText('answered')
   await page.getByRole('button', { name: 'Try to approve with the delegated token' }).click()
   await expect(page.getByRole('status').filter({ hasText: 'Rejected as expected: 403 forbidden_scope' })).toBeVisible()
-  await page.screenshot({ path: `${SHOTS}/desktop-personal-agent.png`, fullPage: true })
+  await page.screenshot({ path: `${SHOTS}/desktop-personal-agent.png` })
 })
 
 test('mobile refund journey with trace slide-out', async ({ page }) => {
@@ -172,5 +176,5 @@ test('evaluations page shows the measured agent and retrieval reports', async ({
     await expect(methodRow).toContainText(`${method.held_out.hit_at_2}/${method.held_out.n}`)
     await expect(methodRow).toContainText(method.held_out.mrr.toFixed(3))
   }
-  await page.screenshot({ path: `${SHOTS}/desktop-evaluations.png`, fullPage: true })
+  await page.screenshot({ path: `${SHOTS}/desktop-evaluations.png` })
 })

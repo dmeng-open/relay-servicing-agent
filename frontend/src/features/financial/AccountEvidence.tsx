@@ -4,7 +4,7 @@ import { recordStatus } from '@/components/relay/status'
 import { StatusBadge } from '@/components/relay/status-badge'
 import { cx } from '@/utils/cx'
 import { formatCents, formatDate, formatDateTime } from '../../components/format'
-import type { GroupedSources, LoanRecord, PaymentRecord, RefundRecord, ScheduleRecord, UnknownRecord } from './records'
+import { byTime, type GroupedSources, type LoanRecord, type PaymentRecord, type RefundRecord, type ScheduleRecord, type UnknownRecord } from './records'
 import { CitationNumber, Figure, SourceCard } from './SourceCard'
 
 export interface Cite {
@@ -115,7 +115,7 @@ export function LoanSummary({ loan, cite }: { loan: LoanRecord; cite: Cite }) {
 
 /** Charges side by side with their recorded status. The UI never labels a charge a duplicate; the checked answer does. */
 export function TransactionComparison({ payments, loans, cite }: { payments: PaymentRecord[]; loans: LoanRecord[]; cite: Cite }) {
-  const sorted = [...payments].sort((a, b) => a.occurredAt.localeCompare(b.occurredAt))
+  const sorted = byTime(payments)
   const first = sorted[0]
   const merchant = first ? merchantFor(loans, first.loanId) : undefined
   return (

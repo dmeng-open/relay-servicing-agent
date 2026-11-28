@@ -1,9 +1,9 @@
 {
-  "id": "aeebc8b9-723e-47a0-8fd5-21af1b1e32de",
+  "id": "ba9eb134-2b0e-4f5c-908c-4f715b5e9828",
   "mode": "fixture",
   "model": "fixture-rules-v1",
-  "commit": "1d3ad21-dirty",
-  "created_at": "2026-11-28T16:15:43.423333+00:00",
+  "commit": "ebaddae-dirty",
+  "created_at": "2026-11-28T17:03:28.661216+00:00",
   "dataset_version": "v1",
   "sample_size": 30,
   "held_out_size": 10,
@@ -31,8 +31,8 @@
           "denominator": 30
         },
         "latency_ms": {
-          "p50": 64,
-          "p95": 4086
+          "p50": 92,
+          "p95": 4102
         },
         "tokens": null
       },
@@ -87,8 +87,8 @@
           "denominator": 30
         },
         "latency_ms": {
-          "p50": 43,
-          "p95": 53
+          "p50": 48,
+          "p95": 56
         },
         "tokens": null
       },

@@ -62,7 +62,7 @@ function Rank({ value, label }: { value: number | null; label: string }) {
 }
 
 /** One search_policy call: the query, its latency, and the documents it delivered with their recorded ranks. */
-export function RetrievalInspector({ call, policies }: { call: ToolCallView; policies: Map<string, PolicyRecord> }) {
+export function RetrievalInspector({ call, policies, ranksRecordedHere }: { call: ToolCallView; policies: Map<string, PolicyRecord>; ranksRecordedHere: (sourceId: string) => boolean }) {
   const query = typeof call.input.query === 'string' ? call.input.query : null
   const delivered = call.source_ids.map((id) => ({ id, policy: policies.get(id) }))
   return (
@@ -109,8 +109,20 @@ export function RetrievalInspector({ call, policies }: { call: ToolCallView; pol
                     <span className="text-quaternary">Not recorded</span>
                   )}
                 </td>
-                <td className="py-2.5 pr-3">{policy ? <Rank value={policy.lexicalRank} label="Keyword rank" /> : '—'}</td>
-                <td className="py-2.5">{policy ? <Rank value={policy.semanticRank} label="Meaning rank" /> : '—'}</td>
+                {policy && ranksRecordedHere(id) ? (
+                  <>
+                    <td className="py-2.5 pr-3">
+                      <Rank value={policy.lexicalRank} label="Keyword rank" />
+                    </td>
+                    <td className="py-2.5">
+                      <Rank value={policy.semanticRank} label="Meaning rank" />
+                    </td>
+                  </>
+                ) : (
+                  <td colSpan={2} className="py-2.5 text-xs text-quaternary">
+                    Not recorded for this search
+                  </td>
+                )}
               </tr>
             ))}
             {delivered.length === 0 && (

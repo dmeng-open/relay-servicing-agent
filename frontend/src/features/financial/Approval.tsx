@@ -48,6 +48,7 @@ function ConfirmModal({
   merchant,
   isOpen,
   pending,
+  expired,
   onClose,
   onConfirm,
 }: {
@@ -55,6 +56,7 @@ function ConfirmModal({
   merchant: string | undefined
   isOpen: boolean
   pending: boolean
+  expired: boolean
   onClose: () => void
   onConfirm: () => void
 }) {
@@ -74,7 +76,7 @@ function ConfirmModal({
               <Button color="secondary" size="lg" onClick={onClose} isDisabled={pending}>
                 Cancel
               </Button>
-              <Button color="primary" size="lg" onClick={onConfirm} isLoading={pending} showTextWhileLoading>
+              <Button color="primary" size="lg" onClick={onConfirm} isLoading={pending} isDisabled={expired} showTextWhileLoading>
                 Approve and create case
               </Button>
             </div>
@@ -133,7 +135,7 @@ export function ApprovalCard({
           )}
         </div>
       </div>
-      <ConfirmModal proposal={proposal} merchant={merchant} isOpen={confirming} pending={pending} onClose={() => setConfirming(false)} onConfirm={() => void onApprove().then(() => setConfirming(false))} />
+      <ConfirmModal proposal={proposal} merchant={merchant} isOpen={confirming} pending={pending} expired={expired} onClose={() => setConfirming(false)} onConfirm={() => void onApprove().then(() => setConfirming(false))} />
     </section>
   )
 }

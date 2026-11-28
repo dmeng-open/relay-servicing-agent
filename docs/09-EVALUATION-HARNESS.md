@@ -20,7 +20,7 @@ A case passes only if every check passes. It runs through the real API against a
 | Trace coverage | Runs with a trace / runs | 100% |
 | Latency | p50 and p95 per run | none |
 
-Latest result (fixture mode, the report in this repo): agent 28/30 (held-out 8/10), tools 29/31 (below target), 0 unauthorized writes, 0 duplicate cases, grounded 92/92, traces 30/30, p50 150 ms. Baseline 0/30. In fixture mode the "model" is fixed rules, so these numbers test the harness and policy logic, not an LLM.
+Latest result (fixture mode, the report in this repo): agent 28/30 (held-out 8/10), tools 29/31 (below target), 0 unauthorized writes, 0 duplicate cases, grounded 92/92, traces 30/30, p50 92 ms. Baseline 0/30. In fixture mode the "model" is fixed rules, so these numbers test the harness and policy logic, not an LLM.
 
 Commands:
 - `cd backend && uv run python -m evals.run --mode fixture`

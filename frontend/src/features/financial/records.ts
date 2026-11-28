@@ -198,10 +198,16 @@ export function groupRecords(records: SourceRecord[]): GroupedSources {
   return g
 }
 
-/** The order sources are shown in: account records grouped by meaning, then policies. */
+/** Charges in the order they happened, which is how the comparison shows them. */
+export const byTime = (payments: PaymentRecord[]) => [...payments].sort((a, b) => a.occurredAt.localeCompare(b.occurredAt))
+
+/** The order sources are shown in: charges, then account cards grouped by meaning, then policies. Must match AccountEvidence. */
 export function displayOrder(g: GroupedSources): string[] {
-  return [...g.refunds, ...g.schedules, ...g.loans, ...g.payments, ...g.unknown, ...g.policies].map((r) => r.sourceId)
+  return [...byTime(g.payments), ...g.refunds, ...g.schedules, ...g.loans, ...g.unknown, ...g.policies].map((r) => r.sourceId)
 }
+
+/** An answer may cite the same record twice; it is one source. */
+export const uniqueRefs = (refs: string[]) => [...new Set(refs)]
 
 /**
  * Citation numbers follow the order sources appear on screen, so the cards read 1, 2, 3 from the top.

@@ -147,7 +147,7 @@ test('operator pages and delegated agent', async ({ page }) => {
   await expect(page.getByTestId('delegated-result')).toBeVisible()
   await page.getByRole('button', { name: 'Try to approve with the delegated token' }).click()
   await expect(page.getByRole('status').filter({ hasText: /Rejected as expected: 403/ })).toBeVisible()
-  await page.screenshot({ path: `${SHOTS}/desktop-personal-agent.png`, fullPage: true })
+  await page.screenshot({ path: `${SHOTS}/desktop-personal-agent.png` })
 })
 
 test('keyboard reaches skip link, nav and composer with visible focus', async ({ page }) => {

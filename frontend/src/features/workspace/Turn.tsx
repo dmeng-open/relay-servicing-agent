@@ -11,7 +11,7 @@ import { AccountEvidence, type Cite } from '../financial/AccountEvidence'
 import { ApprovalCard } from '../financial/Approval'
 import { InvestigationProgress } from '../financial/InvestigationProgress'
 import { KnowledgeEvidence } from '../financial/KnowledgeEvidence'
-import { citationNumbers, displayOrder, groupRecords, parseRecord, sourceAnchor, type SourceRecord } from '../financial/records'
+import { citationNumbers, displayOrder, groupRecords, parseRecord, sourceAnchor, uniqueRefs, type SourceRecord } from '../financial/records'
 import type { ApprovalState, Turn as TurnModel } from './useConversation'
 
 interface Props {
@@ -101,7 +101,7 @@ export function Turn({ turn, customerInitials, approval, canApprove, onApprove, 
 
   const { records, cited, uncitedCount, numbers } = useMemo(() => {
     const all = new Map((view?.evidence ?? []).map((e) => [e.source_id, parseRecord(e)]))
-    const refs = result?.evidence_refs ?? []
+    const refs = uniqueRefs(result?.evidence_refs ?? [])
     const citedRecords = refs.flatMap((ref) => {
       const rec = all.get(ref)
       return rec ? [rec] : []

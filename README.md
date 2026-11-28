@@ -11,7 +11,7 @@
 
 > Independent demo with fictional data. No real customers, no real money, and no connection to Affirm or any other company. Nothing in Relay can change an account.
 
-![A customer asks why a payment is still due after a return. Relay answers with four cited records, and the trace panel shows each real tool call.](docs/screenshots/final/desktop-refund-answer.png)
+![A customer asks why a payment is still due after a return. Relay answers with numbered citations, a refund overview, the next payment and the loan, and an account panel lists only the records it read.](docs/screenshots/after/desktop-refund-answer.png)
 
 ## Contents
 
@@ -70,8 +70,8 @@ docker compose up --build
 
 Open http://localhost:8080. Pick a scenario in the Workspace and click **Send**. The badge at the top shows the mode:
 
-- **FIXTURE MODE.** The default. Fixed rules stand in for the model, so results repeat exactly and no API key is needed. Everything else is real: database, policy search, tools, checks, approvals and traces.
-- **LIVE MODEL.** A real OpenAI model makes the decisions. See [Live mode](#live-mode).
+- **Fixture mode.** The default. Fixed rules stand in for the model, so results repeat exactly and no API key is needed. Everything else is real: database, policy search, tools, checks, approvals and traces.
+- **Live model.** A real OpenAI model makes the decisions. See [Live mode](#live-mode).
 
 Things to try:
 
@@ -90,12 +90,12 @@ The **Agent Runs** and **Evaluations** pages show the operator view. **Personal 
 
 | | |
 |---|---|
-| ![Approval card showing a repeat approval returning the same case](docs/screenshots/final/desktop-approval-replay.png) | ![Operator view of recent runs with a denied cross-customer lookup](docs/screenshots/final/desktop-operator-runs.png) |
+| ![Case confirmation after a repeat approval returned the same case](docs/screenshots/after/desktop-approval-replay.png) | ![Agent Runs with outcome filters, search and summary counts](docs/screenshots/after/desktop-operator-runs.png) |
 | **Approval.** A repeat click returns the original case. | **Operator view.** Every run and its trace. Here, a lookup of another customer's loan is denied. |
-| ![Evaluations page with agent and baseline metrics](docs/screenshots/final/desktop-evaluations.png) | ![Policy evidence card showing source, keyword rank and meaning rank](docs/screenshots/final/policy-evidence-card.png) |
+| ![Evaluation Center with agent metrics against targets](docs/screenshots/after/desktop-evaluations.png) | ![Retrieval Inspector showing the query, the hybrid pipeline and each delivered policy's keyword and meaning rank](docs/screenshots/after/desktop-trace-retrieval.png) |
 | **Evaluations.** The measured report, with failures listed. | **Policy evidence.** Where a policy came from and why it ranked. |
 
-More, including mobile: [docs/screenshots/final/](docs/screenshots/final/).
+More, including every page at five widths: [docs/screenshots/after/](docs/screenshots/after/). The pre-redesign UI is in [docs/screenshots/before/](docs/screenshots/before/). The redesign is described in [UI-TRANSFORMATION-REPORT.md](docs/UI-TRANSFORMATION-REPORT.md).
 
 ## How it works
 
@@ -138,7 +138,7 @@ Measured in fixture mode on 30 cases (8 refund, 6 duplicate, 4 ambiguity or no d
 | Duplicate cases | 0 | 0 | 0 |
 | Grounded claims | 100% | 92/92 | none made |
 | Trace coverage | 100% | 30/30 | 30/30 |
-| Latency p50 / p95 | | 150 / 4220 ms | 87 / 106 ms |
+| Latency p50 / p95 | | 92 / 4102 ms | 48 / 56 ms |
 
 - In fixture mode the "model" is fixed rules, so these numbers test the harness and the policy logic, not an LLM. Live-model quality hasn't been measured yet.
 - Both agent misses are held-out phrasings the rules don't recognize: "I sent the bike back, so can I skip my next payment?" and "Why do I see two $150 charges?". In both, the agent answered a general balance question. Neither stated a wrong fact.
@@ -159,7 +159,7 @@ Measured in fixture mode on 30 cases (8 refund, 6 duplicate, 4 ambiguity or no d
 │   ├── alembic/             Database migrations
 │   ├── evals/               Agent eval, retrieval eval, baseline, reports
 │   └── tests/               Unit, integration, security and docs checks
-├── frontend/                React 19, TypeScript, Vite, Tailwind
+├── frontend/                React 19, TypeScript, Vite, Tailwind, Untitled UI React
 │   ├── src/api/             API client (real and mock) and generated types
 │   ├── src/features/        Workspace, Agent Runs, Evaluations, Personal Agent, trace inspector
 │   └── e2e/                 Playwright browser tests
@@ -202,10 +202,10 @@ npm run dev                                  # UI on :5173, sends /v1 to :8000
 
 | Check | Command | Last result |
 |---|---|---|
-| Backend tests | `cd backend && uv run pytest -q` | 79 passed |
+| Backend tests | `cd backend && uv run pytest -q` | 82 passed |
 | Backend lint, format, types | `uv run ruff check . && uv run ruff format --check . && uv run mypy app evals` | clean |
 | Frontend types, lint, build | `cd frontend && npm run typecheck && npm run lint && npm run build` | clean |
-| Browser tests, UI mock | `cd frontend && RELAY_ADAPTER=mock npx playwright test e2e/ui-mock.spec.ts` | 6 passed |
+| Browser tests, UI mock | `cd frontend && RELAY_ADAPTER=mock npx playwright test e2e/ui-mock.spec.ts` | 9 passed |
 | Browser tests, real stack (fixture mode) | `cd frontend && E2E_BASE_URL=http://localhost:8080 npx playwright test e2e/real-stack.spec.ts` | 6 passed |
 | Smoke test (fixture mode) | `python scripts/smoke.py --base http://localhost:8080 --state smoke.json` | 13 checks passed |
 | Agent eval | `cd backend && uv run python -m evals.run --mode fixture` | see [Results](#results) |
@@ -217,7 +217,7 @@ Tests and evals need PostgreSQL on 127.0.0.1:5433. They create their own `relay_
 
 1. Copy `.env.example` to `.env`. Set `OPENAI_API_KEY`, `MODEL_PROVIDER=openai` and `MODEL_NAME`.
 2. Demo sign-in is open to anyone who can reach the port, so the backend refuses to start with a paid model unless `ALLOW_LIVE_DEMO=true` is also set. Keep the stack on localhost.
-3. Run `docker compose up --build -d`. The badge changes to LIVE MODEL.
+3. Run `docker compose up --build -d`. The badge changes to Live model.
 4. To measure it: `cd backend && uv run python -m evals.run --mode live`. This makes paid API calls.
 
 Live mode has answered single questions correctly in manual tries. The 30-case live eval hasn't been run yet.

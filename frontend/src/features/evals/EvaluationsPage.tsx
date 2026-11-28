@@ -245,7 +245,7 @@ function RetrievalEvaluation({ report }: { report: RetrievalReport }) {
                     <span className="text-sm font-medium text-primary tabular-nums">
                       {held.hit_at_2}/{held.n}
                     </span>
-                    <ProgressBarBase value={(100 * held.hit_at_2) / held.n} className="mt-1 h-1.5" />
+                    <ProgressBarBase value={held.n === 0 ? 0 : (100 * held.hit_at_2) / held.n} className="mt-1 h-1.5" />
                   </Table.Cell>
                   <Table.Cell className="tabular-nums">{held.mrr.toFixed(3)}</Table.Cell>
                   <Table.Cell className="tabular-nums">
