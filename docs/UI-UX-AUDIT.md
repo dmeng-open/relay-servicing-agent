@@ -162,7 +162,7 @@ Screens in `docs/screenshots/before/`.
 | Risk | Mitigation |
 |---|---|
 | Untitled UI components assume `@/` path aliases | Add the alias to `tsconfig.app.json` and `vite.config.ts` |
-| CLI `add` copies extra files, including an Affirm payment logo | Delete every copied file the app does not import. CLAUDE.md forbids Affirm branding. |
+| CLI `add` copies extra files, including real companies' payment logos | Delete every copied file the app does not import. CLAUDE.md forbids real company branding. |
 | CSP `default-src 'self'` blocks web fonts from a CDN | Self-host Inter from npm (`@fontsource-variable/inter`) |
 | TypeScript 7 vs the TypeScript 6 the components are written for | Typecheck after each batch, fix locally |
 | React Aria buttons fire `onPress`, not `onClick` | Adapt call sites; keep accessible names so tests keep finding elements |

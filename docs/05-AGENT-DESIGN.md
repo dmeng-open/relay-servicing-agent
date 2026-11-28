@@ -56,9 +56,7 @@ The model returns JSON with: `outcome` (answered or handoff), `summary`, `eviden
 
 The policy-only baseline runs the same loop and validator but can't read account data. It shows how much the account tools add.
 
-## CS329Z harness concepts
-
-The course page (https://cs329z.stanford.edu/) was not opened during the build. This maps the concepts named here to the code. It doesn't claim any coursework is complete.
+## Where each harness concept lives
 
 | Concept | Where |
 |---|---|
