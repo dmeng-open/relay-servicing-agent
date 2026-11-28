@@ -27,3 +27,10 @@ npm run dev                                  # UI on :5173, sends /v1 to :8000
 
 Tests and evals need PostgreSQL on 127.0.0.1:5433. They create their own `relay_test` and `relay_eval` databases. The real-stack browser tests and the smoke test expect fixture mode, because they check exact answers.
 
+
+## Live mode
+
+1. Copy `.env.example` to `.env` and set `OPENAI_API_KEY`, `MODEL_PROVIDER=openai` and `MODEL_NAME`.
+2. Set `ALLOW_LIVE_DEMO=true`. Demo sign-in is open to anyone who can reach the port, so the backend refuses to start with a paid model without it. Keep the stack on localhost.
+3. Run `docker compose up --build -d`. The badge changes to Live model.
+4. To measure it: `cd backend && uv run python -m evals.run --mode live`. This makes paid API calls.
