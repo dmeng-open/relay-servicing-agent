@@ -55,7 +55,7 @@ export function AccountPanel({ turns }: { turns: Turn[] }) {
       {last && (
         <Section title="Latest investigation">
           <Row
-            label={last.result ? outcomeStatus(last.result.outcome).label : runStatus(last.status).label}
+            label={last.result ? outcomeStatus(last.result.outcome).label : last.status === 'failed' ? 'Stopped' : 'In progress'}
             sub={`${last.tools.length} record lookup${last.tools.length === 1 ? '' : 's'}`}
             badge={<StatusBadge look={runStatus(last.status)} />}
           />
@@ -65,7 +65,7 @@ export function AccountPanel({ turns }: { turns: Turn[] }) {
       {accountCount === 0 ? (
         <div className="py-10">
           <EmptyState size="sm">
-            <EmptyState.Header pattern="none">
+            <EmptyState.Header>
               <EmptyState.FeaturedIcon icon={ShieldTick} color="gray" />
             </EmptyState.Header>
             <EmptyState.Content>
@@ -95,7 +95,7 @@ export function AccountPanel({ turns }: { turns: Turn[] }) {
                 <Row
                   key={s.sourceId}
                   label={`Due ${formatDate(s.dueAt)}`}
-                  sub={s.remainingInstallments !== null ? `${s.remainingInstallments} installments left · loan ${s.loanId}` : `Loan ${s.loanId}`}
+                  sub={s.remainingInstallments !== null ? `${s.remainingInstallments} installment${s.remainingInstallments === 1 ? '' : 's'} left · loan ${s.loanId}` : `Loan ${s.loanId}`}
                   value={formatCents(s.amountCents, s.currency)}
                   badge={<StatusBadge look={recordStatus(s.status)} />}
                 />

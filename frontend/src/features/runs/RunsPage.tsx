@@ -146,7 +146,7 @@ export function RunsPage() {
           {runs && shown.length === 0 && (
             <div className="py-12">
               <EmptyState size="sm">
-                <EmptyState.Header pattern="none">
+                <EmptyState.Header>
                   <EmptyState.FeaturedIcon color="gray" />
                 </EmptyState.Header>
                 <EmptyState.Content>
@@ -164,10 +164,10 @@ export function RunsPage() {
                 <Table.Head id="question" label="Question" isRowHeader className="w-full" />
                 <Table.Head id="customer" label="Customer" />
                 <Table.Head id="outcome" label="Outcome" />
-                <Table.Head id="tools" label="Tools" />
-                <Table.Head id="duration" label="Duration" />
-                <Table.Head id="mode" label="Engine" />
-                <Table.Head id="started" label="Started" />
+                <Table.Head id="tools" label="Tools" className="hidden lg:table-cell" />
+                <Table.Head id="duration" label="Duration" className="hidden xl:table-cell" />
+                <Table.Head id="mode" label="Engine" className="hidden 2xl:table-cell" />
+                <Table.Head id="started" label="Started" className="hidden 2xl:table-cell" />
                 <Table.Head id="actions" label="" />
               </Table.Header>
               <Table.Body items={shown}>
@@ -175,7 +175,7 @@ export function RunsPage() {
                   const ms = durationMs(run)
                   return (
                     <Table.Row id={run.id}>
-                      <Table.Cell className="max-w-[22rem]">
+                      <Table.Cell className="max-w-[14rem] md:max-w-[22rem]">
                         <p className="truncate font-medium text-primary" title={run.message}>
                           {run.message}
                         </p>
@@ -194,10 +194,10 @@ export function RunsPage() {
                       <Table.Cell>
                         {run.status === 'failed' || !run.result ? <StatusBadge look={runStatus(run.status)} /> : <StatusBadge look={outcomeStatus(run.result.outcome)} />}
                       </Table.Cell>
-                      <Table.Cell className="tabular-nums">{run.tool_calls}</Table.Cell>
-                      <Table.Cell className="whitespace-nowrap tabular-nums">{ms === null ? '—' : formatDuration(ms)}</Table.Cell>
-                      <Table.Cell className="whitespace-nowrap text-xs">{run.mode}</Table.Cell>
-                      <Table.Cell className="whitespace-nowrap text-xs">{started(run.started_at)}</Table.Cell>
+                      <Table.Cell className="hidden tabular-nums lg:table-cell">{run.tool_calls}</Table.Cell>
+                      <Table.Cell className="hidden whitespace-nowrap tabular-nums xl:table-cell">{ms === null ? '—' : formatDuration(ms)}</Table.Cell>
+                      <Table.Cell className="hidden whitespace-nowrap text-xs 2xl:table-cell">{run.mode}</Table.Cell>
+                      <Table.Cell className="hidden whitespace-nowrap text-xs 2xl:table-cell">{started(run.started_at)}</Table.Cell>
                       <Table.Cell>
                         <Button color="link-color" size="sm" onClick={() => void openRun(run)}>
                           Trace

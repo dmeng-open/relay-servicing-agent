@@ -45,4 +45,4 @@ Card numbers, tokens or the model's private reasoning.
 
 ## Additions beyond the original contract
 
-`GET /v1/meta`, the two demo-only routes (`/v1/auth/demo-login`, `/v1/demo/scenarios`), cancel, the operator routes (`GET /v1/runs`, `GET /v1/runs/{run_id}/trace`) and `POST /v1/delegated/grants`. See ADR-015.
+`GET /v1/meta`, the two demo-only routes (`/v1/auth/demo-login`, `/v1/demo/scenarios`), cancel, the operator routes (`GET /v1/runs`, `GET /v1/runs/{run_id}/trace`, `GET /v1/evaluations/retrieval`) and `POST /v1/delegated/grants`. See ADR-015. The retrieval report route was added with the UI redesign and only reads the file the retrieval eval writes.

@@ -205,7 +205,7 @@ export function WorkspacePage() {
         </SlideoutMenu>
       )}
 
-      <SlideoutMenu isOpen={inspected !== null} onOpenChange={(open) => !open && setInspecting(null)} isDismissable className="max-w-xl" dialogClassName="gap-0" dialogLabel="Trace inspector">
+      <SlideoutMenu isOpen={inspected !== null} onOpenChange={(open) => !open && setInspecting(null)} isDismissable className="max-w-2xl" dialogClassName="gap-0" dialogLabel="Trace inspector">
         {({ close }) => (
           <>
             <SlideoutMenu.Header onClose={close} className="pb-4">

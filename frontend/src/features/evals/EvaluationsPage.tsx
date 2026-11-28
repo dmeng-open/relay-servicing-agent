@@ -279,7 +279,7 @@ function Empty({ title, children }: { title: string; children: ReactNode }) {
   return (
     <div className="rounded-xl py-10 ring-1 ring-secondary ring-inset">
       <EmptyState size="sm">
-        <EmptyState.Header pattern="none">
+        <EmptyState.Header>
           <EmptyState.FeaturedIcon color="gray" />
         </EmptyState.Header>
         <EmptyState.Content>

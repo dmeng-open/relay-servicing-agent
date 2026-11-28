@@ -211,3 +211,8 @@ export function citationNumbers(shown: string[], refs: string[]): Map<string, nu
   const ordered = [...shown, ...refs.filter((ref) => !shown.includes(ref))]
   return new Map(ordered.map((ref, i) => [ref, i + 1]))
 }
+
+/** DOM id for a cited source inside one turn. Turn-scoped, so the same record cited in two answers gets two ids. */
+export function sourceAnchor(turnId: string, sourceId: string) {
+  return `src-${turnId}-${sourceId.replace(/[^A-Za-z0-9-]/g, '_')}`
+}

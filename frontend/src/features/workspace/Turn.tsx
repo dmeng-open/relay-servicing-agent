@@ -11,8 +11,7 @@ import { AccountEvidence, type Cite } from '../financial/AccountEvidence'
 import { ApprovalCard } from '../financial/Approval'
 import { InvestigationProgress } from '../financial/InvestigationProgress'
 import { KnowledgeEvidence } from '../financial/KnowledgeEvidence'
-import { citationNumbers, displayOrder, groupRecords, parseRecord, type SourceRecord } from '../financial/records'
-import { sourceAnchor } from '../financial/SourceCard'
+import { citationNumbers, displayOrder, groupRecords, parseRecord, sourceAnchor, type SourceRecord } from '../financial/records'
 import type { ApprovalState, Turn as TurnModel } from './useConversation'
 
 interface Props {

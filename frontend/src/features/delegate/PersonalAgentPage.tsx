@@ -15,23 +15,24 @@ import { useApp, useSession } from '../../app/context'
 import { formatTime } from '../../components/format'
 import { AccountEvidence, type Cite } from '../financial/AccountEvidence'
 import { KnowledgeEvidence } from '../financial/KnowledgeEvidence'
-import { citationNumbers, displayOrder, groupRecords, parseRecord } from '../financial/records'
-import { sourceAnchor } from '../financial/SourceCard'
+import { citationNumbers, displayOrder, groupRecords, parseRecord, sourceAnchor } from '../financial/records'
 import { TraceTimeline } from '../trace/TraceTimeline'
 import { applyEvent, initialRunView, type RunView } from '../workspace/runState'
 
 const OWNER = 'C1'
 
-type NodeState = 'idle' | 'active' | 'done' | 'refused'
+/** `blocked` is a refusal the design intends (a delegate approving); `refused` is a request that failed. */
+type NodeState = 'idle' | 'active' | 'done' | 'blocked' | 'refused'
 type Attempt = { kind: 'refused'; text: string } | { kind: 'unexpected'; text: string }
 
 const NODE_STYLE: Record<NodeState, string> = {
   idle: 'ring-secondary text-quaternary',
   active: 'ring-brand bg-brand-primary',
   done: 'ring-success-subtle bg-success-primary',
+  blocked: 'ring-success-subtle bg-success-primary',
   refused: 'ring-error-subtle bg-error-primary',
 }
-const NODE_LABEL: Record<NodeState, string> = { idle: 'Waiting', active: 'In progress', done: 'Done', refused: 'Refused' }
+const NODE_LABEL: Record<NodeState, string> = { idle: 'Waiting', active: 'In progress', done: 'Done', blocked: 'Blocked', refused: 'Refused' }
 
 function FlowNode({ icon, title, detail, state }: { icon: FC<{ className?: string }>; title: string; detail: string; state: NodeState }) {
   return (
@@ -42,7 +43,7 @@ function FlowNode({ icon, title, detail, state }: { icon: FC<{ className?: strin
           <p className="text-sm font-semibold text-primary">{title}</p>
           <p className="truncate text-xs text-tertiary">{detail}</p>
         </div>
-        <span className={cx('text-xs font-medium', state === 'refused' ? 'text-error-primary' : state === 'done' ? 'text-success-primary' : state === 'active' ? 'text-brand-secondary' : 'text-quaternary')}>
+        <span className={cx('text-xs font-medium', state === 'refused' ? 'text-error-primary' : state === 'done' || state === 'blocked' ? 'text-success-primary' : state === 'active' ? 'text-brand-secondary' : 'text-quaternary')}>
           {NODE_LABEL[state]}
         </span>
       </div>
@@ -84,7 +85,7 @@ function DelegationFlow({ grant, view, requestError, attempt }: { grant: Delegat
       icon: Lock01,
       title: 'Approval',
       detail: attempt ? attempt.text : 'Only the customer can approve',
-      state: attempt?.kind === 'refused' ? 'refused' : attempt?.kind === 'unexpected' ? 'active' : 'idle',
+      state: attempt?.kind === 'refused' ? 'blocked' : attempt?.kind === 'unexpected' ? 'refused' : 'idle',
     },
   ]
   return (

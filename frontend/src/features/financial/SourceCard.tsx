@@ -2,11 +2,6 @@ import type { FC, ReactNode } from 'react'
 import { FeaturedIcon } from '@/components/foundations/featured-icon/featured-icon'
 import { cx } from '@/utils/cx'
 
-/** DOM id for a cited source inside one turn. Turn-scoped, so the same record cited in two answers gets two ids. */
-export function sourceAnchor(turnId: string, sourceId: string) {
-  return `src-${turnId}-${sourceId.replace(/[^A-Za-z0-9-]/g, '_')}`
-}
-
 export function CitationNumber({ n }: { n: number | undefined }) {
   if (n === undefined) return null
   return (
@@ -53,7 +48,7 @@ export function SourceCard({
         <FeaturedIcon icon={icon} color="gray" theme="modern" size="sm" />
         <div className="min-w-0 flex-1">
           <p className="text-sm font-semibold text-primary">{title}</p>
-          {subtitle && <p className="text-xs text-tertiary">{subtitle}</p>}
+          {subtitle && <p className="truncate text-xs text-tertiary">{subtitle}</p>}
         </div>
         <div className="flex shrink-0 items-center gap-2">
           {status}

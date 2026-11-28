@@ -28,7 +28,7 @@ function toolStep(call: ToolCallView): Step {
 }
 
 /** Only recorded events become steps: run.started, each tool call, and the run's end. */
-export function stepsFor(view: RunView): Step[] {
+function stepsFor(view: RunView): Step[] {
   const steps: Step[] = []
   if (view.mode !== null) steps.push({ key: 'start', label: 'Read your question', state: 'done' })
   steps.push(...view.tools.map(toolStep))

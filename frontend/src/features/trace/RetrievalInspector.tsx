@@ -12,40 +12,44 @@ import type { ToolCallView } from '../workspace/runState'
  * not data from the run; the per-run values below come from the trace.
  */
 const STAGES = [
-  { icon: Type01, title: 'Full-text search', detail: 'PostgreSQL, title and tags weighted' },
-  { icon: Lightbulb02, title: 'Meaning search', detail: 'Local embedding model' },
-  { icon: Database02, title: 'Rank fusion', detail: 'Reciprocal rank fusion' },
-  { icon: ShieldTick, title: 'Trust tier', detail: 'Relay policy before third-party' },
-  { icon: SearchMd, title: 'Top 2 delivered', detail: 'Given to the agent' },
+  { icon: Type01, title: 'Full-text search' },
+  { icon: Lightbulb02, title: 'Meaning search' },
+  { icon: Database02, title: 'Rank fusion' },
+  { icon: ShieldTick, title: 'Trust tier' },
+  { icon: SearchMd, title: 'Top 2 delivered' },
 ]
 
-function Pipeline() {
+function Stage({ icon: Icon, title }: { icon: typeof Type01; title: string }) {
   return (
-    <ol aria-label="Retrieval pipeline" className="grid grid-cols-1 gap-2 sm:grid-cols-[1fr_auto_1fr_auto_1fr_auto_1fr]">
-      <li className="flex flex-col gap-2 sm:row-span-1">
-        {STAGES.slice(0, 2).map((s) => (
-          <Stage key={s.title} {...s} />
-        ))}
-      </li>
-      {STAGES.slice(2).map((s) => (
-        <li key={s.title} className="contents">
-          <ArrowRight aria-hidden className="hidden size-4 self-center text-fg-quaternary sm:block" />
-          <Stage {...s} />
-        </li>
-      ))}
-    </ol>
+    <span className="inline-flex items-center gap-1.5 rounded-lg bg-primary px-2.5 py-1.5 text-xs font-semibold text-primary ring-1 ring-secondary ring-inset">
+      <Icon aria-hidden className="size-3.5 text-fg-brand-secondary" />
+      {title}
+    </span>
   )
 }
 
-function Stage({ icon: Icon, title, detail }: { icon: typeof Type01; title: string; detail: string }) {
+function Pipeline() {
+  const [lexical, semantic, ...rest] = STAGES
   return (
-    <div className="flex items-start gap-2 rounded-lg bg-primary p-2.5 ring-1 ring-secondary ring-inset">
-      <Icon aria-hidden className="mt-0.5 size-4 shrink-0 text-fg-brand-secondary" />
-      <div className="min-w-0">
-        <p className="text-xs font-semibold text-primary">{title}</p>
-        <p className="text-xs text-tertiary">{detail}</p>
-      </div>
-    </div>
+    <figure className="flex flex-col gap-2">
+      <ol aria-label="Retrieval pipeline" className="flex flex-wrap items-center gap-1.5">
+        <li className="flex flex-wrap items-center gap-1.5">
+          {lexical && <Stage {...lexical} />}
+          <span aria-hidden className="text-xs font-semibold text-quaternary">+</span>
+          {semantic && <Stage {...semantic} />}
+        </li>
+        {rest.map((stage) => (
+          <li key={stage.title} className="flex items-center gap-1.5">
+            <ArrowRight aria-hidden className="size-3.5 text-fg-quaternary" />
+            <Stage {...stage} />
+          </li>
+        ))}
+      </ol>
+      <figcaption className="text-xs leading-5 text-tertiary">
+        PostgreSQL full-text search (title and tags weighted) and a local embedding model each rank every current policy. Reciprocal rank fusion merges
+        the two rank lists, Relay&apos;s own policy is placed before third-party text, and the top 2 reach the agent.
+      </figcaption>
+    </figure>
   )
 }
 

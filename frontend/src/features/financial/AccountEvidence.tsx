@@ -127,7 +127,7 @@ export function TransactionComparison({ payments, loans, cite }: { payments: Pay
         </h4>
         {first && <span className="text-xs text-tertiary">{merchant ? `${merchant} · loan ${first.loanId}` : `Loan ${first.loanId}`}</span>}
       </header>
-      <div className={cx('grid gap-3', sorted.length > 1 && 'sm:grid-cols-2')}>
+      <div className={cx('grid gap-3', sorted.length > 1 && '@md:grid-cols-2')}>
         {sorted.map((p, i) => (
           <article
             key={p.sourceId}
@@ -179,9 +179,9 @@ export function AccountEvidence({ sources, cite }: { sources: GroupedSources; ci
   ]
   if (cards.length === 0 && payments.length === 0) return null
   return (
-    <div className="flex flex-col gap-3">
+    <div className="@container flex flex-col gap-3">
       {payments.length > 0 && <TransactionComparison payments={payments} loans={loans} cite={cite} />}
-      {cards.length > 0 && <div className="grid gap-3 md:grid-cols-2 md:[&>*:last-child:nth-child(odd)]:col-span-2">{cards}</div>}
+      {cards.length > 0 && <div className="grid gap-3 @xl:grid-cols-2 @xl:[&>*:last-child:nth-child(odd)]:col-span-2">{cards}</div>}
     </div>
   )
 }

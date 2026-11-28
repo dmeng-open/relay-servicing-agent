@@ -68,10 +68,12 @@ interface SlideoutMenuProps extends Omit<AriaModalOverlayProps, "children">, Ref
     dialogLabel?: string;
 }
 
-const Menu = ({ children, dialogClassName, dialogLabel, ...props }: SlideoutMenuProps) => {
+const Menu = ({ children, dialogClassName, dialogLabel, className, ...props }: SlideoutMenuProps) => {
+    // Relay: `className` sizes the sliding panel only. Upstream also spread it onto the full-screen overlay,
+    // so a width class shrank the overlay and pinned the panel to the left.
     return (
         <ModalOverlay {...props}>
-            <Modal className={(state) => cx(typeof props.className === "function" ? props.className(state) : props.className)}>
+            <Modal className={(state) => cx(typeof className === "function" ? className(state) : className)}>
                 {(state) => (
                     <Dialog className={dialogClassName} aria-label={dialogLabel}>
                         {({ close }) => {

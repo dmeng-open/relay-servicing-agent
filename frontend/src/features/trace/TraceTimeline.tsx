@@ -32,7 +32,7 @@ export function TraceTimeline({ view, showRetrieval = true }: { view: RunView | 
   if (!view)
     return (
       <EmptyState size="sm">
-        <EmptyState.Header pattern="none">
+        <EmptyState.Header>
           <EmptyState.FeaturedIcon color="gray" />
         </EmptyState.Header>
         <EmptyState.Content>
